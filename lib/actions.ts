@@ -1,0 +1,373 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/session";
+import { slugify } from "@/lib/utils";
+
+function dbReady() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not configured. Connect PostgreSQL to enable admin CRUD.");
+  }
+}
+
+export async function createNews(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const title = String(formData.get("title") || "");
+  const body = String(formData.get("body") || "");
+  const excerpt = String(formData.get("excerpt") || "");
+  const author = String(formData.get("author") || "AMESA Limpopo");
+  const imageUrl = String(formData.get("imageUrl") || "") || null;
+  const published = formData.get("published") === "on";
+
+  const parsed = z
+    .object({
+      title: z.string().min(3),
+      body: z.string().min(10),
+    })
+    .parse({ title, body });
+
+  const slug = slugify(parsed.title);
+
+  await prisma.news.create({
+    data: {
+      title: parsed.title,
+      slug,
+      body: parsed.body,
+      excerpt: excerpt || null,
+      author,
+      imageUrl,
+      published,
+      publishedAt: published ? new Date() : null,
+    },
+  });
+
+  revalidatePath("/news");
+  revalidatePath("/admin/news");
+  redirect("/admin/news");
+}
+
+export async function updateNews(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const title = String(formData.get("title") || "");
+  const body = String(formData.get("body") || "");
+  const excerpt = String(formData.get("excerpt") || "");
+  const author = String(formData.get("author") || "AMESA Limpopo");
+  const imageUrl = String(formData.get("imageUrl") || "") || null;
+  const published = formData.get("published") === "on";
+
+  await prisma.news.update({
+    where: { id },
+    data: {
+      title,
+      body,
+      excerpt: excerpt || null,
+      author,
+      imageUrl,
+      published,
+      publishedAt: published ? new Date() : null,
+    },
+  });
+
+  revalidatePath("/news");
+  revalidatePath("/admin/news");
+  redirect("/admin/news");
+}
+
+export async function deleteNews(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.news.delete({ where: { id } });
+  revalidatePath("/news");
+  revalidatePath("/admin/news");
+}
+
+export async function createEvent(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const title = String(formData.get("title") || "");
+  const description = String(formData.get("description") || "");
+  const date = String(formData.get("date") || "");
+  const time = String(formData.get("time") || "") || null;
+  const venue = String(formData.get("venue") || "") || null;
+  const imageUrl = String(formData.get("imageUrl") || "") || null;
+  const registrationLink = String(formData.get("registrationLink") || "") || null;
+  const published = formData.get("published") === "on";
+
+  await prisma.event.create({
+    data: {
+      title,
+      slug: slugify(title),
+      description,
+      date: new Date(date),
+      time,
+      venue,
+      imageUrl,
+      registrationLink,
+      published,
+    },
+  });
+
+  revalidatePath("/events");
+  revalidatePath("/admin/events");
+  redirect("/admin/events");
+}
+
+export async function updateEvent(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.event.update({
+    where: { id },
+    data: {
+      title: String(formData.get("title") || ""),
+      description: String(formData.get("description") || ""),
+      date: new Date(String(formData.get("date") || "")),
+      time: String(formData.get("time") || "") || null,
+      venue: String(formData.get("venue") || "") || null,
+      imageUrl: String(formData.get("imageUrl") || "") || null,
+      registrationLink: String(formData.get("registrationLink") || "") || null,
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/events");
+  revalidatePath("/admin/events");
+  redirect("/admin/events");
+}
+
+export async function deleteEvent(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.event.delete({ where: { id } });
+  revalidatePath("/events");
+  revalidatePath("/admin/events");
+}
+
+export async function createCommitteeMember(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.committeeMember.create({
+    data: {
+      name: String(formData.get("name") || ""),
+      position: String(formData.get("position") || ""),
+      phone: String(formData.get("phone") || "") || null,
+      email: String(formData.get("email") || "") || null,
+      bio: String(formData.get("bio") || "") || null,
+      photoUrl: String(formData.get("photoUrl") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/committee");
+  revalidatePath("/admin/committee");
+  redirect("/admin/committee");
+}
+
+export async function updateCommitteeMember(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.committeeMember.update({
+    where: { id },
+    data: {
+      name: String(formData.get("name") || ""),
+      position: String(formData.get("position") || ""),
+      phone: String(formData.get("phone") || "") || null,
+      email: String(formData.get("email") || "") || null,
+      bio: String(formData.get("bio") || "") || null,
+      photoUrl: String(formData.get("photoUrl") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/committee");
+  revalidatePath("/admin/committee");
+  redirect("/admin/committee");
+}
+
+export async function deleteCommitteeMember(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.committeeMember.delete({ where: { id } });
+  revalidatePath("/committee");
+  revalidatePath("/admin/committee");
+}
+
+export async function markMessageRead(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.contactMessage.update({
+    where: { id },
+    data: { read: true },
+  });
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin/dashboard");
+}
+
+export async function markMessageUnread(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.contactMessage.update({
+    where: { id },
+    data: { read: false },
+  });
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin/dashboard");
+}
+
+export async function updateRegistrationStatus(
+  kind: "olympiad" | "membership",
+  id: string,
+  formData: FormData,
+) {
+  await requireAdmin();
+  dbReady();
+  const status = String(formData.get("status") || "NEW");
+
+  if (kind === "olympiad") {
+    await prisma.olympiadRegistration.update({ where: { id }, data: { status } });
+  } else {
+    await prisma.membershipInquiry.update({ where: { id }, data: { status } });
+  }
+
+  revalidatePath("/admin/registrations");
+}
+
+export async function createDocument(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const title = String(formData.get("title") || "");
+  const description = String(formData.get("description") || "") || null;
+  const category = String(formData.get("category") || "OTHER") as
+    | "CIRCULAR"
+    | "RESOURCE"
+    | "OLYMPIAD"
+    | "CONFERENCE"
+    | "WORKSHOP"
+    | "OTHER";
+  const fileUrl = String(formData.get("fileUrl") || "");
+  const fileName = String(formData.get("fileName") || "document.pdf");
+  const fileType = String(formData.get("fileType") || "application/pdf");
+
+  if (!fileUrl || fileUrl === "#") {
+    throw new Error("Please upload a valid document file before publishing.");
+  }
+
+  await prisma.document.create({
+    data: {
+      title,
+      description,
+      category,
+      fileUrl,
+      fileName,
+      fileType,
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/downloads");
+  revalidatePath("/resources");
+  revalidatePath("/admin/downloads");
+  redirect("/admin/downloads");
+}
+
+export async function deleteDocument(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.document.delete({ where: { id } });
+  revalidatePath("/downloads");
+  revalidatePath("/admin/downloads");
+}
+
+export async function createGalleryImage(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.galleryImage.create({
+    data: {
+      title: String(formData.get("title") || ""),
+      imageUrl: String(formData.get("imageUrl") || ""),
+      category: String(formData.get("category") || "GENERAL") as
+        | "EVENTS"
+        | "OLYMPIADS"
+        | "WORKSHOPS"
+        | "CONFERENCES"
+        | "GENERAL",
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/gallery");
+  revalidatePath("/admin/gallery");
+  redirect("/admin/gallery");
+}
+
+export async function deleteGalleryImage(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.galleryImage.delete({ where: { id } });
+  revalidatePath("/gallery");
+  revalidatePath("/admin/gallery");
+}
+
+export async function updateSettings(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const existingHome = await prisma.homepageContent.findFirst();
+  const homeData = {
+    heroHeading: String(formData.get("heroHeading") || "") || null,
+    heroSubheading: String(formData.get("heroSubheading") || "") || null,
+    heroImageUrl: String(formData.get("heroImageUrl") || "") || null,
+    heroCtaText: String(formData.get("heroCtaText") || "") || null,
+    heroCtaLink: String(formData.get("heroCtaLink") || "") || null,
+    mission: String(formData.get("mission") || "") || null,
+    vision: String(formData.get("vision") || "") || null,
+    statsMembers: Number(formData.get("statsMembers") || 0) || null,
+    statsSchools: Number(formData.get("statsSchools") || 0) || null,
+    statsEvents: Number(formData.get("statsEvents") || 0) || null,
+    statsYears: Number(formData.get("statsYears") || 0) || null,
+  };
+
+  if (existingHome) {
+    await prisma.homepageContent.update({ where: { id: existingHome.id }, data: homeData });
+  } else {
+    await prisma.homepageContent.create({ data: homeData });
+  }
+
+  const existingContact = await prisma.contactInfo.findFirst();
+  const contactData = {
+    phone: String(formData.get("phone") || "") || null,
+    email: String(formData.get("email") || "") || null,
+    address: String(formData.get("address") || "") || null,
+    mapEmbedUrl: String(formData.get("mapEmbedUrl") || "") || null,
+    facebookUrl: String(formData.get("facebookUrl") || "") || null,
+    twitterUrl: String(formData.get("twitterUrl") || "") || null,
+    youtubeUrl: String(formData.get("youtubeUrl") || "") || null,
+    linkedinUrl: String(formData.get("linkedinUrl") || "") || null,
+  };
+
+  if (existingContact) {
+    await prisma.contactInfo.update({ where: { id: existingContact.id }, data: contactData });
+  } else {
+    await prisma.contactInfo.create({ data: contactData });
+  }
+
+  revalidatePath("/");
+  revalidatePath("/contact");
+  revalidatePath("/about");
+  revalidatePath("/admin/settings");
+}

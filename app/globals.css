@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --amesa-primary: #c8102e;
+  --amesa-primary-hover: #a30f25;
+  --amesa-secondary: #07122d;
+  --amesa-accent: #1e4fa8;
+  --amesa-cta-end: #e63946;
+  --amesa-bg: #f8fafc;
+  --amesa-surface: #ffffff;
+  --amesa-ink: #111827;
+  --amesa-muted: #4b5563;
+  --amesa-border: #e5e7eb;
+  --amesa-success: #16a34a;
+  --amesa-warning: #f59e0b;
+  --amesa-hero-gradient: linear-gradient(135deg, #07122d 0%, #1e4fa8 100%);
+  --amesa-cta-gradient: linear-gradient(135deg, #c8102e 0%, #e63946 100%);
+  --background: #f8fafc;
+  --foreground: #111827;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-amesa-primary: var(--amesa-primary);
+  --color-amesa-primary-hover: var(--amesa-primary-hover);
+  --color-amesa-secondary: var(--amesa-secondary);
+  --color-amesa-accent: var(--amesa-accent);
+  --color-amesa-cta-end: var(--amesa-cta-end);
+  --color-amesa-bg: var(--amesa-bg);
+  --color-amesa-surface: var(--amesa-surface);
+  --color-amesa-ink: var(--amesa-ink);
+  --color-amesa-muted: var(--amesa-muted);
+  --color-amesa-border: var(--amesa-border);
+  --color-amesa-success: var(--amesa-success);
+  --color-amesa-warning: var(--amesa-warning);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-poppins);
+  --font-mono: var(--font-inter);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-poppins), var(--font-inter), system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--amesa-primary) 22%, white);
+  color: var(--amesa-ink);
+}
+
+.bg-amesa-hero {
+  background-image: var(--amesa-hero-gradient);
+}
+
+.bg-amesa-cta {
+  background-image: var(--amesa-cta-gradient);
+}
+
+.prose-amesa {
+  line-height: 1.75;
+  color: var(--amesa-muted);
+}
+
+.prose-amesa h2 {
+  color: var(--amesa-ink);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-amesa p {
+  margin-bottom: 1rem;
+}
+
+.prose-amesa a {
+  color: var(--amesa-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
