@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -22,6 +23,28 @@ import {
 import { siteImages } from "@/lib/images";
 import { formatDate, cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { createPageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    title: siteConfig.name,
+    description: siteConfig.description,
+    path: "/",
+    image: siteImages.heroBanner,
+    imageAlt: "AMESA Limpopo mathematics education programmes in Limpopo",
+    keywords: [
+      "AMESA Limpopo",
+      "mathematics education Limpopo",
+      "maths olympiad Limpopo",
+      "mathematics teacher workshops",
+      "Polokwane mathematics",
+    ],
+  }),
+  title: {
+    absolute: `${siteConfig.name} | Mathematics Education in Limpopo`,
+  },
+};
 
 export default async function HomePage() {
   const [home, news, events, circulars, gallery] = await Promise.all([

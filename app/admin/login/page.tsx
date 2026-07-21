@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/admin/login-form";
 
 export const metadata: Metadata = {
   title: "Admin Login",
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default function AdminLoginPage() {

@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { FileText, Lightbulb, Presentation, Puzzle } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { getDocuments } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Resources",
   description:
-    "Educational resources for mathematics teachers and learners from AMESA Limpopo.",
-};
+    "Educational resources for mathematics teachers and learners from AMESA Limpopo, including workshop materials and classroom packs.",
+  path: "/resources",
+});
 
 const categories = [
   {
@@ -36,6 +39,12 @@ export default async function ResourcesPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+        ]}
+      />
       <PageHero
         eyebrow="Resources"
         title="Tools for better mathematics teaching"

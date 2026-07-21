@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getCommitteeMembers } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Committee",
-  description: "Meet the AMESA Limpopo committee members leading mathematics education initiatives.",
-};
+  description:
+    "Meet the AMESA Limpopo committee guiding mathematics education initiatives, olympiads, and teacher development in Limpopo.",
+  path: "/committee",
+});
 
 export default async function CommitteePage() {
   const members = await getCommitteeMembers();
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Committee", path: "/committee" },
+        ]}
+      />
       <PageHero
         eyebrow="Leadership"
         title="Committee members"

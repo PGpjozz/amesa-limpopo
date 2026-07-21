@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { PageHero, Container, Section } from "@/components/ui/section";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getGalleryImages } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Gallery",
-  description: "Photo gallery from AMESA Limpopo events, olympiads, and workshops.",
-};
+  description:
+    "Photo gallery from AMESA Limpopo events, olympiads, workshops, and mathematics education programmes in Limpopo.",
+  path: "/gallery",
+});
 
 export default async function GalleryPage() {
   const images = await getGalleryImages();
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Gallery", path: "/gallery" },
+        ]}
+      />
       <PageHero
         eyebrow="Gallery"
         title="Moments from across Limpopo"

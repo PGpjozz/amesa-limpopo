@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CheckCircle2, Users, BookOpen, Network } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { MembershipInquiryForm } from "@/components/forms/membership-inquiry-form";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Membership",
   description:
-    "Join AMESA Limpopo — membership benefits, how to apply, and connection to national AMESA.",
-};
+    "Join AMESA Limpopo ? membership benefits, how to apply, and connection to national AMESA for mathematics educators.",
+  path: "/membership",
+});
 
 const benefits = [
   {
@@ -34,10 +37,16 @@ const benefits = [
 export default function MembershipPage() {
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Membership", path: "/membership" },
+        ]}
+      />
       <PageHero
         eyebrow="Membership"
         title="Join AMESA Limpopo"
-        description="Become part of Limpopo’s mathematics education community — and connect with the national AMESA association."
+        description="Become part of Limpopo?s mathematics education community ? and connect with the national AMESA association."
       />
 
       <Section>
@@ -67,7 +76,7 @@ export default function MembershipPage() {
             />
             <ul className="space-y-3">
               {[
-                "Submit an enquiry using the form — we will guide you on fees and documents.",
+                "Submit an enquiry using the form ? we will guide you on fees and documents.",
                 "Individual, institutional, and student categories are available.",
                 "Members receive circulars, event notices, and programme updates.",
                 "National AMESA affiliation connects you to research and national events.",

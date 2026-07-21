@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero, Container, Section, Card } from "@/components/ui/section";
 import { buttonVariants } from "@/components/ui/button";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getEventBySlug, getAllEvents } from "@/lib/data";
 import { formatDate, cn } from "@/lib/utils";
+import { createPageMetadata, eventJsonLd, jsonLdScript } from "@/lib/seo";
 import { Calendar, Clock, MapPin, ExternalLink } from "lucide-react";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -14,10 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event" };
-  return {
+
+  return createPageMetadata({
     title: event.title,
     description: event.description.slice(0, 160),
-  };
+    path: `/events/${event.slug}`,
+    image: event.imageUrl || undefined,
+    imageAlt: event.title,
+  });
 }
 
 export async function generateStaticParams() {
@@ -32,6 +38,27 @@ export default async function EventDetailPage({ params }: Props) {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Events", path: "/events" },
+          { name: event.title, path: `/events/${event.slug}` },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(
+          eventJsonLd({
+            title: event.title,
+            description: event.description,
+            path: `/events/${event.slug}`,
+            date: event.date,
+            time: event.time,
+            venue: event.venue,
+            image: event.imageUrl,
+          }),
+        )}
+      />
       <PageHero title={event.title} description={formatDate(event.date)} />
       <Section>
         <Container className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">

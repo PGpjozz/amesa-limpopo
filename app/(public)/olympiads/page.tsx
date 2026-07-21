@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Trophy } from "lucide-react";
@@ -6,14 +7,18 @@ import { PageHero, Container, Section, Card, SectionHeading } from "@/components
 import { FadeIn } from "@/components/ui/fade-in";
 import { buttonVariants } from "@/components/ui/button";
 import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registration-form";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { siteImages } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Olympiads",
   description:
-    "AMESA Limpopo mathematics olympiad information, training, registration, and competition opportunities.",
-};
+    "AMESA Limpopo mathematics olympiad information, school registration, training, and competition opportunities across Limpopo.",
+  path: "/olympiads",
+  image: siteImages.heroConference,
+  imageAlt: "Learners writing during an AMESA Limpopo mathematics olympiad",
+});
 
 const rounds = [
   {
@@ -33,6 +38,12 @@ const rounds = [
 export default function OlympiadsPage() {
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Olympiads", path: "/olympiads" },
+        ]}
+      />
       <PageHero
         eyebrow="Olympiads"
         title="Challenge. Compete. Celebrate mathematics."

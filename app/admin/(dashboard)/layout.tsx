@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/session";
 import { AdminSidebar } from "@/components/admin/sidebar";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default async function AdminDashboardLayout({
   children,

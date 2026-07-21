@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { PageHero, Container, Section, Card } from "@/components/ui/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { siteConfig } from "@/lib/constants";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Privacy",
-  description: "Privacy notice for AMESA Limpopo website visitors and members (POPIA).",
-  robots: { index: true, follow: true },
-};
+  description:
+    "Privacy notice for AMESA Limpopo website visitors and members under South Africa POPIA.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Privacy", path: "/privacy" },
+        ]}
+      />
       <PageHero
         eyebrow="Legal"
         title="Privacy notice"

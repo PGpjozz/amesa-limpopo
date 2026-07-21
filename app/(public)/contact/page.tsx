@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { ContactForm } from "@/components/contact/contact-form";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getContactInfo } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Contact",
-  description: "Contact AMESA Limpopo for events, olympiads, membership, and partnership enquiries.",
-};
+  description:
+    "Contact AMESA Limpopo for events, olympiads, membership, partnerships, and general mathematics education enquiries.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const info = await getContactInfo();
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ]}
+      />
       <PageHero
         eyebrow="Contact"
         title="We would love to hear from you"

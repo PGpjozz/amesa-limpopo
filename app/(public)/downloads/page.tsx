@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { FileDown } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { getDocuments } from "@/lib/data";
 import { formatDate, cn } from "@/lib/utils";
 import type { DocumentCategory } from "@prisma/client";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Downloads",
-  description: "Download AMESA Limpopo circulars, PDFs, and official documents.",
-};
+  description:
+    "Download AMESA Limpopo circulars, olympiad documents, conference programmes, and official PDFs for schools and members.",
+  path: "/downloads",
+});
 
 const categoryLabels: Record<DocumentCategory, string> = {
   CIRCULAR: "Circular",
@@ -30,6 +34,12 @@ export default async function DownloadsPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Downloads", path: "/downloads" },
+        ]}
+      />
       <PageHero
         eyebrow="Downloads"
         title="Circulars & documents"

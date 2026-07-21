@@ -1,23 +1,33 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllEvents } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { MapPin, Clock } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Events",
-  description: "Upcoming AMESA Limpopo conferences, workshops, and mathematics education events.",
-};
+  description:
+    "Upcoming AMESA Limpopo conferences, workshops, training days, and mathematics education events across the province.",
+  path: "/events",
+});
 
 export default async function EventsPage() {
   const events = await getAllEvents();
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Events", path: "/events" },
+        ]}
+      />
       <PageHero
         eyebrow="Events"
         title="Conferences, workshops & training"

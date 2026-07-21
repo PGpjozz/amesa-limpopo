@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { siteImages } from "@/lib/images";
 import { getHomepageContent } from "@/lib/data";
+import { createPageMetadata } from "@/lib/seo";
 import { BookOpen, Compass, Heart, Lightbulb, Target, Users } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About",
   description:
-    "Learn about AMESA Limpopo — our history, mission, vision, values, and commitment to mathematics education.",
-};
+    "Learn about AMESA Limpopo — our history, mission, vision, values, and commitment to mathematics education across Limpopo Province.",
+  path: "/about",
+  image: siteImages.heroBanner,
+});
 
 const values = [
   {
@@ -40,6 +44,12 @@ export default async function AboutPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ]}
+      />
       <PageHero
         eyebrow="About AMESA Limpopo"
         title="Building stronger mathematics education in Limpopo"

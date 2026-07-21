@@ -1,22 +1,32 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllNews } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "News",
-  description: "Latest news and announcements from AMESA Limpopo.",
-};
+  description:
+    "Latest news and announcements from AMESA Limpopo on olympiads, workshops, circulars, and mathematics education programmes.",
+  path: "/news",
+});
 
 export default async function NewsPage() {
   const news = await getAllNews();
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "News", path: "/news" },
+        ]}
+      />
       <PageHero
         eyebrow="News"
         title="Announcements & updates"
