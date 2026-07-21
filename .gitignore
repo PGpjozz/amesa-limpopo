@@ -46,3 +46,6 @@ next-env.d.ts
 .env.local
 .env.*.local
 !.env.example
+
+# Local admin uploads (Cloudinary used in production)
+/public/uploads

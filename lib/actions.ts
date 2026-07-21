@@ -254,6 +254,7 @@ export async function createDocument(formData: FormData) {
     | "CIRCULAR"
     | "RESOURCE"
     | "OLYMPIAD"
+    | "QUESTION_PAPER"
     | "CONFERENCE"
     | "WORKSHOP"
     | "OTHER";
@@ -279,6 +280,7 @@ export async function createDocument(formData: FormData) {
 
   revalidatePath("/downloads");
   revalidatePath("/resources");
+  revalidatePath("/olympiads");
   revalidatePath("/admin/downloads");
   redirect("/admin/downloads");
 }
@@ -288,6 +290,8 @@ export async function deleteDocument(id: string) {
   dbReady();
   await prisma.document.delete({ where: { id } });
   revalidatePath("/downloads");
+  revalidatePath("/resources");
+  revalidatePath("/olympiads");
   revalidatePath("/admin/downloads");
 }
 

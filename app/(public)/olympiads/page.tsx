@@ -5,16 +5,19 @@ import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Trophy } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
+import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registration-form";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
+import { DocumentDownloadList } from "@/components/downloads/document-download-list";
+import { getDocuments } from "@/lib/data";
 import { siteImages } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Olympiads",
   description:
-    "AMESA Limpopo mathematics olympiad information, school registration, training, and competition opportunities across Limpopo.",
+    "AMESA Limpopo mathematics olympiad information, school registration, training, previous question papers, and competition opportunities across Limpopo.",
   path: "/olympiads",
   image: siteImages.heroConference,
   imageAlt: "Learners writing during an AMESA Limpopo mathematics olympiad",
@@ -35,7 +38,15 @@ const rounds = [
   },
 ];
 
-export default function OlympiadsPage() {
+export default async function OlympiadsPage() {
+  const [questionPapers, circulars] = await Promise.all([
+    getDocuments("QUESTION_PAPER"),
+    getDocuments("CIRCULAR"),
+  ]);
+  const olympiadCircular =
+    circulars.find((doc) => /olympiad/i.test(doc.title) || /olympiad/i.test(doc.fileName)) ??
+    circulars[0];
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -73,7 +84,7 @@ export default function OlympiadsPage() {
               {
                 icon: BookOpen,
                 title: "Training support",
-                text: "Workshops and resources help educators prepare teams.",
+                text: "Workshops and previous question papers help educators prepare teams.",
               },
               {
                 icon: Award,
@@ -111,6 +122,33 @@ export default function OlympiadsPage() {
         </Container>
       </Section>
 
+      <Section id="question-papers">
+        <Container>
+          <SectionHeading
+            eyebrow="Practice"
+            title="Previous question papers"
+            description="Download past papers for classroom practice and team preparation. New papers are added by administrators."
+          />
+          {questionPapers.length === 0 ? (
+            <EmptyState
+              title="No papers published yet"
+              description="Check back soon, or contact AMESA Limpopo if you need a specific year or round."
+              actionHref="/contact"
+              actionLabel="Contact us"
+            />
+          ) : (
+            <DocumentDownloadList documents={questionPapers} showCategory={false} />
+          )}
+          <p className="mt-4 text-sm text-amesa-muted">
+            Looking for circulars and other files?{" "}
+            <Link href="/downloads" className="font-medium text-amesa-accent hover:underline">
+              Browse all downloads
+            </Link>
+            .
+          </p>
+        </Container>
+      </Section>
+
       <Section id="register">
         <Container className="grid gap-10 lg:grid-cols-2">
           <div>
@@ -127,12 +165,15 @@ export default function OlympiadsPage() {
               <p className="text-sm text-blue-100">
                 Download the latest olympiad circular, then submit the registration form.
               </p>
-              <Link
-                href="/documents/circular-03-2026-olympiad.pdf"
+              <a
+                href={olympiadCircular?.fileUrl || "/documents/circular-03-2026-olympiad.pdf"}
                 className={cn(buttonVariants({ variant: "primary" }), "mt-4")}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Download circular (PDF)
-              </Link>
+              </a>
             </Card>
           </div>
           <Card className="p-6 md:p-8">

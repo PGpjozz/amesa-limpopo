@@ -223,6 +223,30 @@ const demoDocuments: Document[] = [
     createdAt: new Date("2026-04-01"),
     updatedAt: new Date("2026-04-01"),
   },
+  {
+    id: "d5",
+    title: "Junior Olympiad Question Paper 2025",
+    description: "Previous junior round paper for classroom practice and team preparation.",
+    category: "QUESTION_PAPER",
+    fileUrl: "/documents/olympiad-question-paper-2025-junior.pdf",
+    fileName: "olympiad-question-paper-2025-junior.pdf",
+    fileType: "application/pdf",
+    published: true,
+    createdAt: new Date("2025-11-10"),
+    updatedAt: new Date("2025-11-10"),
+  },
+  {
+    id: "d6",
+    title: "Senior Olympiad Question Paper 2025",
+    description: "Previous senior round paper for FET learners and coaches.",
+    category: "QUESTION_PAPER",
+    fileUrl: "/documents/olympiad-question-paper-2025-senior.pdf",
+    fileName: "olympiad-question-paper-2025-senior.pdf",
+    fileType: "application/pdf",
+    published: true,
+    createdAt: new Date("2025-11-10"),
+    updatedAt: new Date("2025-11-10"),
+  },
 ];
 
 const demoGallery: GalleryImage[] = [

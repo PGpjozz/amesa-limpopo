@@ -219,6 +219,24 @@ async function main() {
           fileType: "application/pdf",
           published: true,
         },
+        {
+          title: "Junior Olympiad Question Paper 2025",
+          description: "Previous junior round paper for classroom practice and team preparation.",
+          category: "QUESTION_PAPER",
+          fileUrl: "/documents/olympiad-question-paper-2025-junior.pdf",
+          fileName: "olympiad-question-paper-2025-junior.pdf",
+          fileType: "application/pdf",
+          published: true,
+        },
+        {
+          title: "Senior Olympiad Question Paper 2025",
+          description: "Previous senior round paper for FET learners and coaches.",
+          category: "QUESTION_PAPER",
+          fileUrl: "/documents/olympiad-question-paper-2025-senior.pdf",
+          fileName: "olympiad-question-paper-2025-senior.pdf",
+          fileType: "application/pdf",
+          published: true,
+        },
       ],
     });
   }
