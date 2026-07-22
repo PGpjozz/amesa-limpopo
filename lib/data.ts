@@ -368,9 +368,6 @@ const demoContact: ContactInfo = {
 };
 
 async function withFallback<T>(query: () => Promise<T>, fallback: T): Promise<T> {
-  // Opt out of static prerender so CMS edits appear on Vercel immediately.
-  await connection();
-  noStore();
   try {
     if (!process.env.DATABASE_URL) return fallback;
     return await query();
@@ -449,6 +446,9 @@ export async function getEventBySlug(slug: string) {
 }
 
 export async function getCommitteeMembers() {
+  // Request-time only — do not call from generateStaticParams.
+  await connection();
+  noStore();
   return withFallback(
     () =>
       prisma.committeeMember.findMany({
