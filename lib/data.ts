@@ -7,6 +7,7 @@ import type {
   News,
   ContactInfo,
 } from "@prisma/client";
+import { unstable_noStore as noStore } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { siteImages } from "@/lib/images";
 
@@ -369,12 +370,15 @@ async function withFallback<T>(query: () => Promise<T>, fallback: T): Promise<T>
   try {
     if (!process.env.DATABASE_URL) return fallback;
     return await query();
-  } catch {
+  } catch (error) {
+    // Prefer live DB when configured; demo fallback only for local preview without DB.
+    console.error("[data] query failed, using fallback:", error);
     return fallback;
   }
 }
 
 export async function getHomepageContent() {
+  noStore();
   return withFallback(async () => {
     const content = await prisma.homepageContent.findFirst();
     return content ?? demoHomepage;
@@ -382,6 +386,7 @@ export async function getHomepageContent() {
 }
 
 export async function getLatestNews(take = 3) {
+  noStore();
   return withFallback(
     () =>
       prisma.news.findMany({
@@ -394,6 +399,7 @@ export async function getLatestNews(take = 3) {
 }
 
 export async function getAllNews() {
+  noStore();
   return withFallback(
     () =>
       prisma.news.findMany({
@@ -405,6 +411,7 @@ export async function getAllNews() {
 }
 
 export async function getNewsBySlug(slug: string) {
+  noStore();
   return withFallback(
     () => prisma.news.findFirst({ where: { slug, published: true } }),
     demoNews.find((n) => n.slug === slug) ?? null,
@@ -412,6 +419,7 @@ export async function getNewsBySlug(slug: string) {
 }
 
 export async function getUpcomingEvents(take = 3) {
+  noStore();
   return withFallback(
     () =>
       prisma.event.findMany({
@@ -424,6 +432,7 @@ export async function getUpcomingEvents(take = 3) {
 }
 
 export async function getAllEvents() {
+  noStore();
   return withFallback(
     () =>
       prisma.event.findMany({
@@ -435,6 +444,7 @@ export async function getAllEvents() {
 }
 
 export async function getEventBySlug(slug: string) {
+  noStore();
   return withFallback(
     () => prisma.event.findFirst({ where: { slug, published: true } }),
     demoEvents.find((e) => e.slug === slug) ?? null,
@@ -442,6 +452,7 @@ export async function getEventBySlug(slug: string) {
 }
 
 export async function getCommitteeMembers() {
+  noStore();
   return withFallback(
     () =>
       prisma.committeeMember.findMany({
@@ -453,6 +464,7 @@ export async function getCommitteeMembers() {
 }
 
 export async function getDocuments(category?: Document["category"]) {
+  noStore();
   return withFallback(
     () =>
       prisma.document.findMany({
@@ -467,6 +479,7 @@ export async function getDocuments(category?: Document["category"]) {
 }
 
 export async function getGalleryImages(category?: GalleryImage["category"]) {
+  noStore();
   return withFallback(
     () =>
       prisma.galleryImage.findMany({
@@ -481,6 +494,7 @@ export async function getGalleryImages(category?: GalleryImage["category"]) {
 }
 
 export async function getContactInfo() {
+  noStore();
   return withFallback(async () => {
     const info = await prisma.contactInfo.findFirst();
     return info ?? demoContact;

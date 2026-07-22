@@ -7,6 +7,9 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getCommitteeMembers } from "@/lib/data";
 
+// CMS-managed: always read current published members (avoid stale static cache).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = createPageMetadata({
   title: "Committee",
   description:

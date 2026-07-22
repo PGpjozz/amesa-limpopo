@@ -170,9 +170,9 @@ export async function createCommitteeMember(formData: FormData) {
     },
   });
 
-  revalidatePath("/committee");
-  revalidatePath("/admin/committee");
-  redirect("/admin/committee");
+  revalidatePath("/committee", "page");
+  revalidatePath("/admin/committee", "page");
+  redirect("/admin/committee?flash=saved");
 }
 
 export async function updateCommitteeMember(id: string, formData: FormData) {
@@ -193,17 +193,17 @@ export async function updateCommitteeMember(id: string, formData: FormData) {
     },
   });
 
-  revalidatePath("/committee");
-  revalidatePath("/admin/committee");
-  redirect("/admin/committee");
+  revalidatePath("/committee", "page");
+  revalidatePath("/admin/committee", "page");
+  redirect("/admin/committee?flash=saved");
 }
 
 export async function deleteCommitteeMember(id: string) {
   await requireAdmin();
   dbReady();
   await prisma.committeeMember.delete({ where: { id } });
-  revalidatePath("/committee");
-  revalidatePath("/admin/committee");
+  revalidatePath("/committee", "page");
+  revalidatePath("/admin/committee", "page");
 }
 
 export async function markMessageRead(id: string) {

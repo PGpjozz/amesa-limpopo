@@ -13,13 +13,14 @@ import { getCommitteeMembers } from "@/lib/data";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Manage Committee" };
 
 export default async function AdminCommitteePage() {
+  // Always list DB rows when configured — do not fall back to demo data after a successful save.
   const members = process.env.DATABASE_URL
-    ? await prisma.committeeMember
-        .findMany({ orderBy: { order: "asc" } })
-        .catch(() => getCommitteeMembers())
+    ? await prisma.committeeMember.findMany({ orderBy: { order: "asc" } })
     : await getCommitteeMembers();
 
   return (
