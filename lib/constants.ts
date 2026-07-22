@@ -1,9 +1,11 @@
+import { getSiteUrl } from "@/lib/site-url";
+
 export const siteConfig = {
   name: "AMESA Limpopo",
   fullName: "Association for Mathematics Education of South Africa — Limpopo",
   description:
-    "Promoting excellence in mathematics education across Limpopo Province through events, olympiads, workshops, and professional development.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    "AMESA Limpopo promotes excellence in mathematics education across Limpopo Province through olympiads, teacher workshops, conferences, circulars, and professional development for schools and educators.",
+  url: getSiteUrl(),
   email: "info@amesalimpopo.org.za",
   phone: "+27 15 291 5000",
   address: "c/o University of Limpopo, Turfloop Campus, Polokwane, Limpopo, South Africa",

@@ -8,12 +8,19 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllNews } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
+import { itemListJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "News",
   description:
-    "Latest news and announcements from AMESA Limpopo on olympiads, workshops, circulars, and mathematics education programmes.",
+    "Latest AMESA Limpopo news on mathematics olympiads, teacher workshops, circulars, and education programmes across Limpopo Province.",
   path: "/news",
+  keywords: [
+    "AMESA Limpopo news",
+    "Limpopo mathematics news",
+    "maths olympiad announcements",
+    "teacher workshop news Limpopo",
+  ],
 });
 
 export default async function NewsPage() {
@@ -26,6 +33,19 @@ export default async function NewsPage() {
           { name: "Home", path: "/" },
           { name: "News", path: "/news" },
         ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(
+          itemListJsonLd({
+            name: "AMESA Limpopo news",
+            path: "/news",
+            items: news.map((item) => ({
+              name: item.title,
+              path: `/news/${item.slug}`,
+            })),
+          }),
+        )}
       />
       <PageHero
         eyebrow="News"

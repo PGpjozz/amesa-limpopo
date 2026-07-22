@@ -9,12 +9,19 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllEvents } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { MapPin, Clock } from "lucide-react";
+import { itemListJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Events",
   description:
-    "Upcoming AMESA Limpopo conferences, workshops, training days, and mathematics education events across the province.",
+    "Upcoming AMESA Limpopo mathematics conferences, teacher workshops, olympiad training, and education events in Limpopo.",
   path: "/events",
+  keywords: [
+    "AMESA Limpopo events",
+    "mathematics conference Limpopo",
+    "teacher workshops Polokwane",
+    "maths training Limpopo",
+  ],
 });
 
 export default async function EventsPage() {
@@ -27,6 +34,19 @@ export default async function EventsPage() {
           { name: "Home", path: "/" },
           { name: "Events", path: "/events" },
         ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(
+          itemListJsonLd({
+            name: "AMESA Limpopo events",
+            path: "/events",
+            items: events.map((item) => ({
+              name: item.title,
+              path: `/events/${item.slug}`,
+            })),
+          }),
+        )}
       />
       <PageHero
         eyebrow="Events"

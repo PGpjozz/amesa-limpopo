@@ -23,8 +23,27 @@ import {
 import { siteImages } from "@/lib/images";
 import { formatDate, cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { FaqJsonLd } from "@/components/seo/faq-json-ld";
 import { createPageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/constants";
+
+const homeFaqs = [
+  {
+    question: "What is AMESA Limpopo?",
+    answer:
+      "AMESA Limpopo is the Limpopo provincial chapter of the Association for Mathematics Education of South Africa. We support mathematics teachers and learners through olympiads, workshops, conferences, circulars, and professional development.",
+  },
+  {
+    question: "How can schools join the Limpopo mathematics olympiad?",
+    answer:
+      "Schools can download the latest olympiad circular from the Downloads or Olympiads page, then submit the online registration form. AMESA Limpopo confirms dates, papers, and logistics with participating schools.",
+  },
+  {
+    question: "Where can teachers find AMESA resources and circulars?",
+    answer:
+      "Educational resources, circulars, and previous question papers are published on the Resources and Downloads pages of the AMESA Limpopo website.",
+  },
+];
 
 export const metadata: Metadata = {
   ...createPageMetadata({
@@ -37,8 +56,9 @@ export const metadata: Metadata = {
       "AMESA Limpopo",
       "mathematics education Limpopo",
       "maths olympiad Limpopo",
-      "mathematics teacher workshops",
+      "mathematics teacher workshops Limpopo",
       "Polokwane mathematics",
+      "AMESA South Africa Limpopo",
     ],
   }),
   title: {
@@ -344,6 +364,27 @@ export default async function HomePage() {
             <Link href="/gallery" className={cn(buttonVariants({ variant: "outline" }))}>
               Open gallery
             </Link>
+          </div>
+        </Container>
+      </Section>
+
+      <Section className="bg-white">
+        <Container>
+          <SectionHeading
+            eyebrow="FAQ"
+            title="Common questions about AMESA Limpopo"
+            description="Quick answers for schools, teachers, and education partners."
+          />
+          <FaqJsonLd faqs={homeFaqs} />
+          <div className="grid gap-4 md:grid-cols-3">
+            {homeFaqs.map((faq) => (
+              <Card key={faq.question} className="p-6">
+                <h3 className="font-heading text-lg font-semibold text-amesa-ink">
+                  {faq.question}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-amesa-muted">{faq.answer}</p>
+              </Card>
+            ))}
           </div>
         </Container>
       </Section>

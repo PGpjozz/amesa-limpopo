@@ -5,12 +5,19 @@ import { PageHero, Container, Section, Card, SectionHeading } from "@/components
 import { ContactForm } from "@/components/contact/contact-form";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getContactInfo } from "@/lib/data";
+import { contactPageJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
   description:
-    "Contact AMESA Limpopo for events, olympiads, membership, partnerships, and general mathematics education enquiries.",
+    "Contact AMESA Limpopo in Polokwane for olympiads, workshops, membership, partnerships, and mathematics education enquiries across Limpopo.",
   path: "/contact",
+  keywords: [
+    "contact AMESA Limpopo",
+    "AMESA Limpopo email",
+    "mathematics education Polokwane contact",
+    "Limpopo maths olympiad contact",
+  ],
 });
 
 export default async function ContactPage() {
@@ -23,6 +30,10 @@ export default async function ContactPage() {
           { name: "Home", path: "/" },
           { name: "Contact", path: "/contact" },
         ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(contactPageJsonLd())}
       />
       <PageHero
         eyebrow="Contact"

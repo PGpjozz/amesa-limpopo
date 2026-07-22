@@ -12,8 +12,13 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/api/", "/admin"],
       },
       {
-        userAgent: "GPTBot",
+        userAgent: "Googlebot",
         allow: "/",
+        disallow: ["/admin/", "/api/"],
+      },
+      {
+        userAgent: "Googlebot-Image",
+        allow: ["/images/", "/documents/", "/"],
         disallow: ["/admin/", "/api/"],
       },
     ],

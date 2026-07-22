@@ -3,6 +3,7 @@ import { Inter, Poppins } from "next/font/google";
 import { siteConfig } from "@/lib/constants";
 import { siteImages } from "@/lib/images";
 import { siteKeywords } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,8 +19,10 @@ const poppins = Poppins({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${siteConfig.name} | Mathematics Education in Limpopo`,
     template: `%s | ${siteConfig.name}`,
@@ -27,7 +30,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [...siteKeywords],
-  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  authors: [{ name: siteConfig.name, url: siteUrl }],
   creator: siteConfig.name,
   publisher: siteConfig.name,
   category: "Education",
@@ -43,12 +46,16 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   alternates: {
-    canonical: siteConfig.url,
+    canonical: siteUrl,
+    languages: {
+      "en-ZA": siteUrl,
+      en: siteUrl,
+    },
   },
   openGraph: {
     type: "website",
     locale: "en_ZA",
-    url: siteConfig.url,
+    url: siteUrl,
     siteName: siteConfig.name,
     title: `${siteConfig.name} | Mathematics Education in Limpopo`,
     description: siteConfig.description,
@@ -79,7 +86,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
 };
 

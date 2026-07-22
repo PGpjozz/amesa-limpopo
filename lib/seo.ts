@@ -5,16 +5,19 @@ import { siteImages } from "@/lib/images";
 export const siteKeywords = [
   "AMESA Limpopo",
   "AMESA",
-  "mathematics education",
-  "Limpopo",
-  "South Africa",
-  "maths olympiad",
-  "mathematics olympiad",
-  "teacher workshops",
-  "mathematics conference",
-  "Polokwane",
-  "mathematics teachers",
   "Association for Mathematics Education of South Africa",
+  "mathematics education Limpopo",
+  "maths education South Africa",
+  "Limpopo mathematics olympiad",
+  "maths olympiad Limpopo",
+  "mathematics olympiad South Africa",
+  "mathematics teacher workshops Limpopo",
+  "mathematics conference Limpopo",
+  "Polokwane mathematics teachers",
+  "AMESA question papers",
+  "mathematics circulars Limpopo",
+  "FET mathematics Limpopo",
+  "University of Limpopo AMESA",
 ] as const;
 
 type PageSeoInput = {
@@ -70,6 +73,10 @@ export function createPageMetadata({
     category: "Education",
     alternates: {
       canonical: url,
+      languages: {
+        "en-ZA": url,
+        en: url,
+      },
     },
     openGraph: {
       type,
@@ -166,6 +173,60 @@ export function websiteJsonLd() {
     description: siteConfig.description,
     publisher: { "@id": `${absoluteUrl("/")}#organization` },
     inLanguage: "en-ZA",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${absoluteUrl("/news")}?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function faqJsonLd(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function contactPageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: `Contact ${siteConfig.name}`,
+    url: absoluteUrl("/contact"),
+    description: `Contact ${siteConfig.name} for olympiads, workshops, membership, and partnership enquiries.`,
+    mainEntity: { "@id": `${absoluteUrl("/")}#organization` },
+  };
+}
+
+export function itemListJsonLd(input: {
+  name: string;
+  path: string;
+  items: { name: string; path: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: input.name,
+    url: absoluteUrl(input.path),
+    numberOfItems: input.items.length,
+    itemListElement: input.items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.path),
+    })),
   };
 }
 

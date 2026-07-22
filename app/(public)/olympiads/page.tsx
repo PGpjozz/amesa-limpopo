@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registration-form";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { DocumentDownloadList } from "@/components/downloads/document-download-list";
+import { FaqJsonLd } from "@/components/seo/faq-json-ld";
 import { getDocuments } from "@/lib/data";
 import { documentDownloadHref } from "@/lib/document-download";
 import { siteImages } from "@/lib/images";
@@ -18,11 +19,35 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = createPageMetadata({
   title: "Olympiads",
   description:
-    "AMESA Limpopo mathematics olympiad information, school registration, training, previous question papers, and competition opportunities across Limpopo.",
+    "Register for the AMESA Limpopo mathematics olympiad, download previous question papers, and find training information for Limpopo schools.",
   path: "/olympiads",
   image: siteImages.heroConference,
   imageAlt: "Learners writing during an AMESA Limpopo mathematics olympiad",
+  keywords: [
+    "Limpopo mathematics olympiad",
+    "AMESA olympiad registration",
+    "maths olympiad question papers Limpopo",
+    "school maths competition Limpopo",
+  ],
 });
+
+const olympiadFaqs = [
+  {
+    question: "Who can enter the AMESA Limpopo mathematics olympiad?",
+    answer:
+      "Learners from Limpopo schools can participate through their school. Check the latest circular for grade ranges, dates, and registration requirements.",
+  },
+  {
+    question: "Where do I download previous olympiad question papers?",
+    answer:
+      "Previous question papers are listed on the Olympiads page and in Downloads under the Question Paper category when published by administrators.",
+  },
+  {
+    question: "How do schools register for the olympiad?",
+    answer:
+      "Download the current olympiad circular, then complete the school registration form on the Olympiads page. AMESA Limpopo will follow up with confirmed details.",
+  },
+];
 
 const rounds = [
   {
@@ -147,6 +172,27 @@ export default async function OlympiadsPage() {
             </Link>
             .
           </p>
+        </Container>
+      </Section>
+
+      <Section className="bg-white">
+        <Container>
+          <SectionHeading
+            eyebrow="FAQ"
+            title="Olympiad questions"
+            description="Helpful answers for Limpopo schools preparing for AMESA competitions."
+          />
+          <FaqJsonLd faqs={olympiadFaqs} />
+          <div className="grid gap-4 md:grid-cols-3">
+            {olympiadFaqs.map((faq) => (
+              <Card key={faq.question} className="p-6">
+                <h3 className="font-heading text-lg font-semibold text-amesa-ink">
+                  {faq.question}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-amesa-muted">{faq.answer}</p>
+              </Card>
+            ))}
+          </div>
         </Container>
       </Section>
 
