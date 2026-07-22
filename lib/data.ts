@@ -490,18 +490,47 @@ export async function getContactInfo() {
 export async function getAdminStats() {
   return withFallback(
     async () => {
-      const [news, events, gallery, documents, messages, committee, olympiads, memberships] =
-        await Promise.all([
-          prisma.news.count(),
-          prisma.event.count(),
-          prisma.galleryImage.count(),
-          prisma.document.count(),
-          prisma.contactMessage.count({ where: { read: false } }),
-          prisma.committeeMember.count(),
-          prisma.olympiadRegistration.count({ where: { status: "NEW" } }),
-          prisma.membershipInquiry.count({ where: { status: "NEW" } }),
-        ]);
-      return { news, events, gallery, documents, messages, committee, olympiads, memberships };
+      const [
+        news,
+        events,
+        gallery,
+        documents,
+        messages,
+        committee,
+        olympiads,
+        memberships,
+        subscribers,
+        publishedNews,
+        draftNews,
+        publishedEvents,
+      ] = await Promise.all([
+        prisma.news.count(),
+        prisma.event.count(),
+        prisma.galleryImage.count(),
+        prisma.document.count(),
+        prisma.contactMessage.count({ where: { read: false } }),
+        prisma.committeeMember.count(),
+        prisma.olympiadRegistration.count({ where: { status: "NEW" } }),
+        prisma.membershipInquiry.count({ where: { status: "NEW" } }),
+        prisma.newsletterSubscriber.count(),
+        prisma.news.count({ where: { published: true } }),
+        prisma.news.count({ where: { published: false } }),
+        prisma.event.count({ where: { published: true } }),
+      ]);
+      return {
+        news,
+        events,
+        gallery,
+        documents,
+        messages,
+        committee,
+        olympiads,
+        memberships,
+        subscribers,
+        publishedNews,
+        draftNews,
+        publishedEvents,
+      };
     },
     {
       news: 3,
@@ -512,6 +541,35 @@ export async function getAdminStats() {
       committee: 4,
       olympiads: 0,
       memberships: 0,
+      subscribers: 0,
+      publishedNews: 3,
+      draftNews: 0,
+      publishedEvents: 3,
     },
+  );
+}
+
+export async function getAdminInbox(take = 5) {
+  return withFallback(
+    async () => {
+      const [messages, olympiads, memberships] = await Promise.all([
+        prisma.contactMessage.findMany({
+          orderBy: { createdAt: "desc" },
+          take,
+        }),
+        prisma.olympiadRegistration.findMany({
+          where: { status: "NEW" },
+          orderBy: { createdAt: "desc" },
+          take,
+        }),
+        prisma.membershipInquiry.findMany({
+          where: { status: "NEW" },
+          orderBy: { createdAt: "desc" },
+          take,
+        }),
+      ]);
+      return { messages, olympiads, memberships };
+    },
+    { messages: [], olympiads: [], memberships: [] },
   );
 }

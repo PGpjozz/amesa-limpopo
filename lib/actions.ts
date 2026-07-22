@@ -48,7 +48,7 @@ export async function createNews(formData: FormData) {
 
   revalidatePath("/news");
   revalidatePath("/admin/news");
-  redirect("/admin/news");
+  redirect("/admin/news?flash=created");
 }
 
 export async function updateNews(id: string, formData: FormData) {
@@ -77,7 +77,7 @@ export async function updateNews(id: string, formData: FormData) {
 
   revalidatePath("/news");
   revalidatePath("/admin/news");
-  redirect("/admin/news");
+  redirect("/admin/news?flash=updated");
 }
 
 export async function deleteNews(id: string) {
@@ -86,6 +86,7 @@ export async function deleteNews(id: string) {
   await prisma.news.delete({ where: { id } });
   revalidatePath("/news");
   revalidatePath("/admin/news");
+  redirect("/admin/news?flash=deleted");
 }
 
 export async function createEvent(formData: FormData) {
@@ -117,7 +118,7 @@ export async function createEvent(formData: FormData) {
 
   revalidatePath("/events");
   revalidatePath("/admin/events");
-  redirect("/admin/events");
+  redirect("/admin/events?flash=created");
 }
 
 export async function updateEvent(id: string, formData: FormData) {
@@ -140,7 +141,7 @@ export async function updateEvent(id: string, formData: FormData) {
 
   revalidatePath("/events");
   revalidatePath("/admin/events");
-  redirect("/admin/events");
+  redirect("/admin/events?flash=updated");
 }
 
 export async function deleteEvent(id: string) {
@@ -149,6 +150,7 @@ export async function deleteEvent(id: string) {
   await prisma.event.delete({ where: { id } });
   revalidatePath("/events");
   revalidatePath("/admin/events");
+  redirect("/admin/events?flash=deleted");
 }
 
 export async function createCommitteeMember(formData: FormData) {
@@ -213,6 +215,7 @@ export async function markMessageRead(id: string) {
   });
   revalidatePath("/admin/messages");
   revalidatePath("/admin/dashboard");
+  redirect("/admin/messages?flash=marked");
 }
 
 export async function markMessageUnread(id: string) {
@@ -224,6 +227,7 @@ export async function markMessageUnread(id: string) {
   });
   revalidatePath("/admin/messages");
   revalidatePath("/admin/dashboard");
+  redirect("/admin/messages?flash=marked");
 }
 
 export async function updateRegistrationStatus(
@@ -242,6 +246,8 @@ export async function updateRegistrationStatus(
   }
 
   revalidatePath("/admin/registrations");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/registrations?flash=marked");
 }
 
 export async function createDocument(formData: FormData) {
@@ -282,7 +288,45 @@ export async function createDocument(formData: FormData) {
   revalidatePath("/resources");
   revalidatePath("/olympiads");
   revalidatePath("/admin/downloads");
-  redirect("/admin/downloads");
+  redirect("/admin/downloads?flash=created");
+}
+
+export async function updateDocument(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const title = String(formData.get("title") || "");
+  const description = String(formData.get("description") || "") || null;
+  const category = String(formData.get("category") || "OTHER") as
+    | "CIRCULAR"
+    | "RESOURCE"
+    | "OLYMPIAD"
+    | "QUESTION_PAPER"
+    | "CONFERENCE"
+    | "WORKSHOP"
+    | "OTHER";
+  const fileUrl = String(formData.get("fileUrl") || "");
+  const fileName = String(formData.get("fileName") || "") || undefined;
+  const fileType = String(formData.get("fileType") || "") || undefined;
+
+  await prisma.document.update({
+    where: { id },
+    data: {
+      title,
+      description,
+      category,
+      ...(fileUrl ? { fileUrl } : {}),
+      ...(fileName ? { fileName } : {}),
+      ...(fileType ? { fileType } : {}),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/downloads");
+  revalidatePath("/resources");
+  revalidatePath("/olympiads");
+  revalidatePath("/admin/downloads");
+  redirect("/admin/downloads?flash=updated");
 }
 
 export async function deleteDocument(id: string) {
@@ -293,6 +337,7 @@ export async function deleteDocument(id: string) {
   revalidatePath("/resources");
   revalidatePath("/olympiads");
   revalidatePath("/admin/downloads");
+  redirect("/admin/downloads?flash=deleted");
 }
 
 export async function createGalleryImage(formData: FormData) {
@@ -316,7 +361,34 @@ export async function createGalleryImage(formData: FormData) {
 
   revalidatePath("/gallery");
   revalidatePath("/admin/gallery");
-  redirect("/admin/gallery");
+  redirect("/admin/gallery?flash=created");
+}
+
+export async function updateGalleryImage(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const imageUrl = String(formData.get("imageUrl") || "");
+
+  await prisma.galleryImage.update({
+    where: { id },
+    data: {
+      title: String(formData.get("title") || ""),
+      ...(imageUrl ? { imageUrl } : {}),
+      category: String(formData.get("category") || "GENERAL") as
+        | "EVENTS"
+        | "OLYMPIADS"
+        | "WORKSHOPS"
+        | "CONFERENCES"
+        | "GENERAL",
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/gallery");
+  revalidatePath("/admin/gallery");
+  redirect("/admin/gallery?flash=updated");
 }
 
 export async function deleteGalleryImage(id: string) {
@@ -325,6 +397,24 @@ export async function deleteGalleryImage(id: string) {
   await prisma.galleryImage.delete({ where: { id } });
   revalidatePath("/gallery");
   revalidatePath("/admin/gallery");
+  redirect("/admin/gallery?flash=deleted");
+}
+
+export async function deleteContactMessage(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.contactMessage.delete({ where: { id } });
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/messages?flash=deleted");
+}
+
+export async function deleteNewsletterSubscriber(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.newsletterSubscriber.delete({ where: { id } });
+  revalidatePath("/admin/newsletter");
+  redirect("/admin/newsletter?flash=deleted");
 }
 
 export async function updateSettings(formData: FormData) {
@@ -374,4 +464,5 @@ export async function updateSettings(formData: FormData) {
   revalidatePath("/contact");
   revalidatePath("/about");
   revalidatePath("/admin/settings");
+  redirect("/admin/settings?flash=saved");
 }

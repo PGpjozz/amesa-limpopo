@@ -13,6 +13,7 @@ import {
   Mail,
   Menu,
   Newspaper,
+  Send,
   Settings,
   Users,
   X,
@@ -32,6 +33,7 @@ const icons = {
   Users,
   ClipboardList,
   Mail,
+  Send,
   Settings,
 } as const;
 

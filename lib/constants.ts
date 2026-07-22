@@ -69,5 +69,6 @@ export const adminNavLinks = [
   { href: "/admin/committee", label: "Committee", icon: "Users" },
   { href: "/admin/registrations", label: "Registrations", icon: "ClipboardList" },
   { href: "/admin/messages", label: "Messages", icon: "Mail" },
+  { href: "/admin/newsletter", label: "Newsletter", icon: "Send" },
   { href: "/admin/settings", label: "Settings", icon: "Settings" },
 ] as const;

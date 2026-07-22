@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateEvent } from "@/lib/actions";
 import { prisma } from "@/lib/prisma";
+import { FileUploadField } from "@/components/admin/file-upload-field";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Card } from "@/components/ui/section";
@@ -24,7 +25,7 @@ export default async function EditEventPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Edit event</h1>
+        <h1 className="font-heading text-3xl font-bold">Edit event</h1>
         <Link href="/admin/events" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
           Back
         </Link>
@@ -61,10 +62,13 @@ export default async function EditEventPage({ params }: Props) {
               defaultValue={event.registrationLink ?? ""}
             />
           </div>
-          <div>
-            <Label htmlFor="imageUrl">Image URL</Label>
-            <Input id="imageUrl" name="imageUrl" defaultValue={event.imageUrl ?? ""} />
-          </div>
+          <FileUploadField
+            name="imageUrl"
+            label="Event image"
+            accept="image/*"
+            folder="events"
+            defaultValue={event.imageUrl ?? ""}
+          />
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
