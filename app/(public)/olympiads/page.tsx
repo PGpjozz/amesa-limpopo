@@ -11,6 +11,7 @@ import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registrati
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { DocumentDownloadList } from "@/components/downloads/document-download-list";
 import { getDocuments } from "@/lib/data";
+import { documentDownloadHref } from "@/lib/document-download";
 import { siteImages } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -166,9 +167,11 @@ export default async function OlympiadsPage() {
                 Download the latest olympiad circular, then submit the registration form.
               </p>
               <a
-                href={olympiadCircular?.fileUrl || "/documents/circular-03-2026-olympiad.pdf"}
+                href={
+                  (olympiadCircular && documentDownloadHref(olympiadCircular)) ||
+                  "/documents/circular-03-2026-olympiad.pdf"
+                }
                 className={cn(buttonVariants({ variant: "primary" }), "mt-4")}
-                download
                 target="_blank"
                 rel="noopener noreferrer"
               >

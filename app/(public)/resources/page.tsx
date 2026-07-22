@@ -7,6 +7,7 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { getDocuments } from "@/lib/data";
+import { documentDownloadHref } from "@/lib/document-download";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = createPageMetadata({
@@ -86,13 +87,18 @@ export default async function ResourcesPage() {
                       <p className="text-sm text-amesa-muted">{doc.description}</p>
                     </div>
                   </div>
-                  <a
-                    href={doc.fileUrl}
-                    className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-                    download={doc.fileUrl !== "#" ? true : undefined}
-                  >
-                    Download
-                  </a>
+                  {documentDownloadHref(doc) ? (
+                    <a
+                      href={documentDownloadHref(doc)!}
+                      className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Download
+                    </a>
+                  ) : (
+                    <span className="text-sm text-amesa-muted">Unavailable</span>
+                  )}
                 </Card>
               ))
             ) : (

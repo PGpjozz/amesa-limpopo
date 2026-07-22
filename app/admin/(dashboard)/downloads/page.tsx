@@ -7,6 +7,7 @@ import { createDocument, deleteDocument } from "@/lib/actions";
 import { prisma } from "@/lib/prisma";
 import { getDocuments } from "@/lib/data";
 import { documentCategoryLabels, documentCategoryOptions } from "@/lib/document-categories";
+import { documentDownloadHref } from "@/lib/document-download";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate, cn } from "@/lib/utils";
 
@@ -62,7 +63,8 @@ export default async function AdminDownloadsPage() {
             />
             <p className="mt-2 text-xs text-amesa-muted">
               Upload a PDF, or paste a public URL / site path (for example{" "}
-              <code>/documents/your-paper.pdf</code>).
+              <code>/documents/your-paper.pdf</code>). PDFs are stored on Cloudinary as
+              downloadable files.
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm md:col-span-2">
@@ -157,9 +159,9 @@ function DocumentAdminRow({
           {documentCategoryLabels[doc.category]} · {formatDate(doc.createdAt)}
           {doc.published ? "" : " · Draft"}
         </p>
-        {doc.fileUrl && doc.fileUrl !== "#" ? (
+        {documentDownloadHref(doc) ? (
           <a
-            href={doc.fileUrl}
+            href={documentDownloadHref(doc)!}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-block text-xs font-medium text-amesa-accent hover:underline"

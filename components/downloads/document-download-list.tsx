@@ -3,11 +3,8 @@ import { FileDown } from "lucide-react";
 import { Card } from "@/components/ui/section";
 import { buttonVariants } from "@/components/ui/button";
 import { documentCategoryLabels } from "@/lib/document-categories";
+import { documentDownloadHref } from "@/lib/document-download";
 import { formatDate, cn } from "@/lib/utils";
-
-function isDownloadable(url: string) {
-  return Boolean(url) && url !== "#";
-}
 
 export function DocumentDownloadList({
   documents,
@@ -44,11 +41,10 @@ export function DocumentDownloadList({
               </p>
             </div>
           </div>
-          {isDownloadable(doc.fileUrl) ? (
+          {documentDownloadHref(doc) ? (
             <a
-              href={doc.fileUrl}
+              href={documentDownloadHref(doc)!}
               className={cn(buttonVariants({ size: "sm" }), "shrink-0")}
-              download
               target="_blank"
               rel="noopener noreferrer"
             >
