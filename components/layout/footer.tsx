@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { navGroups, siteConfig } from "@/lib/constants";
+import { siteImages } from "@/lib/images";
 import { getContactInfo } from "@/lib/data";
 import { Container } from "@/components/ui/section";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -84,10 +86,28 @@ export async function Footer() {
       </Container>
 
       <div className="border-t border-white/10">
-        <Container className="flex flex-col items-center justify-between gap-2 py-5 text-xs text-slate-500 sm:flex-row">
+        <Container className="flex flex-col items-center justify-between gap-4 py-5 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
+          <a
+            href="https://pjozz.co.za"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2.5 rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 transition hover:border-white/20 hover:bg-black/30"
+            aria-label="Developed by Pjozz Technologies — visit pjozz.co.za"
+          >
+            <span className="text-slate-400 transition group-hover:text-slate-300">
+              Developed by
+            </span>
+            <Image
+              src={siteImages.pjozzLogo}
+              alt="Pjozz Technologies"
+              width={96}
+              height={40}
+              className="h-8 w-auto object-contain"
+            />
+          </a>
           <div className="flex items-center gap-4">
             <Link href="/privacy" className="hover:text-slate-300">
               Privacy
