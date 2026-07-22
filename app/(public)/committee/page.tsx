@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
@@ -7,8 +8,9 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getCommitteeMembers } from "@/lib/data";
 
-// CMS-managed: always read current published members (avoid stale static cache).
+// CMS-managed: never serve a build-time snapshot of members.
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = createPageMetadata({
   title: "Committee",
@@ -18,6 +20,7 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default async function CommitteePage() {
+  await connection();
   const members = await getCommitteeMembers();
 
   return (
