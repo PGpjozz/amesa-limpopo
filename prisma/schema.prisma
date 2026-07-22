@@ -3,8 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Neon: use the unpooled / direct connection for migrate & db push
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum Role {
