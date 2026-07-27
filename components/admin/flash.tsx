@@ -11,6 +11,9 @@ const messages: Record<string, string> = {
   deleted: "Deleted successfully.",
   saved: "Settings saved.",
   marked: "Status updated.",
+  approved: "Registration approved.",
+  rejected: "Registration rejected.",
+  reviewing: "Marked as under review.",
 };
 
 export function AdminFlash() {

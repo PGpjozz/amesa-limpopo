@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { PageHero, Container, Section, Card } from "@/components/ui/section";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = createPageMetadata({
@@ -15,16 +14,14 @@ export const metadata: Metadata = createPageMetadata({
 export default function PrivacyPage() {
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Privacy", path: "/privacy" },
-        ]}
-      />
       <PageHero
         eyebrow="Legal"
         title="Privacy notice"
         description="How AMESA Limpopo collects and protects personal information under South Africa’s POPIA."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Privacy", path: "/privacy" },
+        ]}
       />
       <Section>
         <Container className="max-w-3xl">

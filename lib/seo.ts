@@ -16,9 +16,14 @@ export const siteKeywords = [
   "Polokwane mathematics teachers",
   "AMESA question papers",
   "mathematics circulars Limpopo",
+  "mathematics publications Limpopo",
+  "mathematics presentations Limpopo",
+  "AMESA membership Limpopo",
   "FET mathematics Limpopo",
   "University of Limpopo AMESA",
 ] as const;
+
+const DEFAULT_OG_IMAGE_PATH = "/opengraph-image";
 
 type PageSeoInput = {
   title: string;
@@ -40,11 +45,20 @@ function absoluteUrl(path = "/") {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-function absoluteImage(image?: string) {
-  const src = image || siteImages.heroBanner;
-  if (src.startsWith("http")) return src;
-  return absoluteUrl(src);
+function defaultOgImageUrl() {
+  return absoluteUrl(DEFAULT_OG_IMAGE_PATH);
 }
+
+function absoluteImage(image?: string) {
+  if (!image) return defaultOgImageUrl();
+  if (image.startsWith("http")) return image;
+  return absoluteUrl(image);
+}
+
+const twitterMeta = {
+  site: siteConfig.twitterHandle,
+  creator: siteConfig.twitterHandle,
+} as const;
 
 export function createPageMetadata({
   title,
@@ -91,6 +105,7 @@ export function createPageMetadata({
           width: 1200,
           height: 630,
           alt: imageAlt ?? title,
+          type: ogImage.endsWith(".png") ? "image/png" : undefined,
         },
       ],
       ...(type === "article"
@@ -103,6 +118,8 @@ export function createPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: twitterMeta.site,
+      creator: twitterMeta.creator,
       title: fullTitle ?? `${title} | ${siteConfig.name}`,
       description,
       images: [ogImage],
@@ -123,6 +140,15 @@ export function createPageMetadata({
   };
 }
 
+export function createNotFoundMetadata(title = "Page not found"): Metadata {
+  return createPageMetadata({
+    title,
+    description: "The page you requested could not be found on the AMESA Limpopo website.",
+    path: "/404",
+    noIndex: true,
+  });
+}
+
 export function jsonLdScript(data: Record<string, unknown> | Record<string, unknown>[]) {
   return {
     __html: JSON.stringify(data).replace(/</g, "\\u003c"),
@@ -131,7 +157,6 @@ export function jsonLdScript(data: Record<string, unknown> | Record<string, unkn
 
 export function organizationJsonLd() {
   return {
-    "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "@id": `${absoluteUrl("/")}#organization`,
     name: siteConfig.name,
@@ -165,7 +190,6 @@ export function organizationJsonLd() {
 
 export function websiteJsonLd() {
   return {
-    "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${absoluteUrl("/")}#website`,
     url: absoluteUrl("/"),
@@ -173,14 +197,13 @@ export function websiteJsonLd() {
     description: siteConfig.description,
     publisher: { "@id": `${absoluteUrl("/")}#organization` },
     inLanguage: "en-ZA",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${absoluteUrl("/news")}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+  };
+}
+
+export function globalJsonLdGraph() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [organizationJsonLd(), websiteJsonLd()],
   };
 }
 
@@ -210,10 +233,22 @@ export function contactPageJsonLd() {
   };
 }
 
+export function aboutPageJsonLd(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: `About ${siteConfig.name}`,
+    url: absoluteUrl("/about"),
+    description,
+    about: { "@id": `${absoluteUrl("/")}#organization` },
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+  };
+}
+
 export function itemListJsonLd(input: {
   name: string;
   path: string;
-  items: { name: string; path: string }[];
+  items: { name: string; path?: string; url?: string }[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -225,7 +260,56 @@ export function itemListJsonLd(input: {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: absoluteUrl(item.path),
+      ...(item.url || item.path
+        ? { item: item.url ?? absoluteUrl(item.path!) }
+        : {}),
+    })),
+  };
+}
+
+export function imageGalleryJsonLd(input: {
+  name: string;
+  path: string;
+  images: { title: string; url: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ImageGallery",
+    name: input.name,
+    url: absoluteUrl(input.path),
+    associatedMedia: input.images.map((image) => ({
+      "@type": "ImageObject",
+      name: image.title,
+      contentUrl: image.url.startsWith("http") ? image.url : absoluteUrl(image.url),
+    })),
+  };
+}
+
+export function committeeJsonLd(
+  members: {
+    name: string;
+    position: string;
+    email?: string | null;
+    phone?: string | null;
+    photoUrl?: string | null;
+  }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": members.map((member) => ({
+      "@type": "Person",
+      name: member.name,
+      jobTitle: member.position,
+      ...(member.email ? { email: member.email } : {}),
+      ...(member.phone ? { telephone: member.phone } : {}),
+      ...(member.photoUrl
+        ? {
+            image: member.photoUrl.startsWith("http")
+              ? member.photoUrl
+              : absoluteUrl(member.photoUrl),
+          }
+        : {}),
+      worksFor: { "@id": `${absoluteUrl("/")}#organization` },
     })),
   };
 }
@@ -312,3 +396,5 @@ export function eventJsonLd(input: {
     },
   };
 }
+
+export { absoluteUrl };

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero, Container, Section } from "@/components/ui/section";
 import { buttonVariants } from "@/components/ui/button";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getNewsBySlug, getAllNews } from "@/lib/data";
 import { formatDate, cn } from "@/lib/utils";
 import {
   articleJsonLd,
+  createNotFoundMetadata,
   createPageMetadata,
   jsonLdScript,
 } from "@/lib/seo";
@@ -18,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getNewsBySlug(slug);
-  if (!article) return { title: "News" };
+  if (!article) return createNotFoundMetadata("News article not found");
 
   const description = article.excerpt ?? article.body.slice(0, 160);
 
@@ -49,13 +49,6 @@ export default async function NewsDetailPage({ params }: Props) {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "News", path: "/news" },
-          { name: article.title, path: `/news/${article.slug}` },
-        ]}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
@@ -73,6 +66,11 @@ export default async function NewsDetailPage({ params }: Props) {
       <PageHero
         title={article.title}
         description={`${article.publishedAt ? formatDate(article.publishedAt) : ""} · ${article.author}`}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "News", path: "/news" },
+          { name: article.title, path: `/news/${article.slug}` },
+        ]}
       />
       <Section>
         <Container className="max-w-3xl">

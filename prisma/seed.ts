@@ -19,6 +19,21 @@ async function main() {
     },
   });
 
+  const email2 = (process.env.ADMIN_EMAIL_2 || "admin2@amesalimpopo.org.za").toLowerCase();
+  const password2 = process.env.ADMIN_PASSWORD_2 || "ChangeMe456!";
+  const hashed2 = await bcrypt.hash(password2, 12);
+
+  await prisma.user.upsert({
+    where: { email: email2 },
+    update: { password: hashed2, role: "ADMIN", name: "AMESA Limpopo Admin 2" },
+    create: {
+      email: email2,
+      name: "AMESA Limpopo Admin 2",
+      password: hashed2,
+      role: "ADMIN",
+    },
+  });
+
   const homeCount = await prisma.homepageContent.count();
   if (homeCount === 0) {
     await prisma.homepageContent.create({
@@ -258,7 +273,58 @@ async function main() {
     });
   }
 
-  console.log(`Seeded AMESA Limpopo content. Admin: ${email}`);
+  if ((await prisma.formSettings.count()) === 0) {
+    await prisma.formSettings.create({
+      data: {
+        olympiadFeePerLearner: 7,
+        rateIndividualSA: 200,
+        rateInstitutionalSA: 600,
+        rateAssociateSA: 75,
+        rateIndividualAfrica: 260,
+        rateNonAfrican: 100,
+        rateLifeMembership: 4000,
+        membershipPhone: "011 484 8917",
+        membershipFax: "086 402 3591",
+        membershipEmail: "membership@amesa.org.za",
+        membershipPostalAddress: "AMESA Membership\nP.O. Box 54\nWITS\n2050",
+      },
+    });
+  }
+
+  if ((await prisma.bankAccount.count()) === 0) {
+    await prisma.bankAccount.createMany({
+      data: [
+        {
+          bankName: "Standard Bank",
+          accountNumber: "030124190",
+          category: "OLYMPIAD",
+          description: "Main account for conferences and seminars",
+          order: 1,
+          published: true,
+        },
+        {
+          bankName: "Standard Bank",
+          accountNumber: "030101824",
+          category: "OLYMPIAD",
+          order: 2,
+          published: true,
+        },
+        {
+          bankName: "ABSA",
+          accountNumber: "1640 146601",
+          accountName: "AMESA",
+          branchCode: "632 005",
+          accountType: "Current",
+          category: "MEMBERSHIP",
+          reference: "Your Name and/or Membership Number",
+          order: 1,
+          published: true,
+        },
+      ],
+    });
+  }
+
+  console.log(`Seeded AMESA Limpopo content. Admins: ${email}, ${email2}`);
 }
 
 main()

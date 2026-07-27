@@ -10,7 +10,19 @@ import {
   AdminPageHeader,
   DemoModeBanner,
 } from "@/components/admin/page-header";
+import {
+  AdminListSummary,
+  AdminTable,
+  AdminTableBody,
+  AdminTableCell,
+  AdminTableHead,
+  AdminTableHeadCell,
+  AdminTableRow,
+  AdminTableWrap,
+} from "@/components/admin/admin-table";
 import { AdminSearchBar } from "@/components/admin/search-bar";
+import { AdminPagination } from "@/components/admin/admin-pagination";
+import { SortLink } from "@/components/admin/sort-link";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete";
 import {
   createGalleryImage,
@@ -19,22 +31,45 @@ import {
 } from "@/lib/actions";
 import { prisma } from "@/lib/prisma";
 import { getGalleryImages } from "@/lib/data";
+import { matchesQuery, parseSortDir, sortRows, parsePage, paginateArray } from "@/lib/admin-list";
 
 export const metadata: Metadata = { title: "Manage Gallery" };
 
-type Props = { searchParams: Promise<{ q?: string; category?: string; edit?: string }> };
+type Props = {
+  searchParams: Promise<{ q?: string; category?: string; status?: string; edit?: string; sort?: string; dir?: string; page?: string }>;
+};
 
 export default async function AdminGalleryPage({ searchParams }: Props) {
-  const { q = "", category = "all", edit } = await searchParams;
+  const { q = "", category = "all", status = "all", edit, sort, dir: dirParam, page: pageParam } = await searchParams;
+  const dir = parseSortDir(dirParam);
+
   const all = process.env.DATABASE_URL
     ? await prisma.galleryImage.findMany({ orderBy: { order: "asc" } }).catch(() => getGalleryImages())
     : await getGalleryImages();
 
-  const images = all.filter((image) => {
-    const matchesQuery = !q || image.title.toLowerCase().includes(q.toLowerCase());
-    const matchesCategory = category === "all" || image.category === category;
-    return matchesQuery && matchesCategory;
+  const filtered = all.filter((image) => {
+    const matchesCat = category === "all" || image.category === category;
+    const matchesStatus =
+      status === "all" ||
+      (status === "published" && image.published) ||
+      (status === "hidden" && !image.published);
+    return matchesQuery(`${image.title} ${image.category}`, q) && matchesCat && matchesStatus;
   });
+
+  const sorted = sortRows(
+    filtered,
+    sort,
+    dir,
+    {
+      title: (i) => i.title,
+      category: (i) => i.category,
+      order: (i) => i.order,
+      published: (i) => (i.published ? 1 : 0),
+    },
+    "order",
+  );
+
+  const paged = paginateArray(sorted, parsePage(pageParam));
 
   const editing = edit ? all.find((image) => image.id === edit) : null;
 
@@ -114,50 +149,96 @@ export default async function AdminGalleryPage({ searchParams }: Props) {
                 { value: "GENERAL", label: "General" },
               ],
             },
+            {
+              name: "status",
+              label: "All statuses",
+              options: [
+                { value: "published", label: "Published" },
+                { value: "hidden", label: "Hidden" },
+              ],
+            },
           ]}
         />
       </Suspense>
 
-      {images.length === 0 ? (
+      <AdminListSummary from={paged.from} to={paged.to} total={paged.total} />
+
+      {paged.total === 0 ? (
         <EmptyState
           title="No gallery images found"
           description="Upload a photo to start building the public gallery."
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {images.map((image) => (
-            <Card key={image.id} className="overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={image.imageUrl}
-                alt={image.title}
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div className="space-y-3 p-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium">{image.title}</p>
+        <>
+        <AdminTableWrap>
+          <AdminTable>
+            <AdminTableHead>
+              <tr>
+                <AdminTableHeadCell>Preview</AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Title">
+                    <SortLink field="title" label="Title" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Category">
+                    <SortLink field="category" label="Category" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Order">
+                    <SortLink field="order" label="Order" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Status">
+                    <SortLink field="published" label="Status" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>Actions</AdminTableHeadCell>
+              </tr>
+            </AdminTableHead>
+            <AdminTableBody>
+              {paged.items.map((image) => (
+                <AdminTableRow key={image.id} highlight={!image.published}>
+                  <AdminTableCell>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={image.imageUrl}
+                      alt={image.title}
+                      className="h-12 w-16 rounded-lg object-cover"
+                    />
+                  </AdminTableCell>
+                  <AdminTableCell className="font-medium">{image.title}</AdminTableCell>
+                  <AdminTableCell>{image.category}</AdminTableCell>
+                  <AdminTableCell>{image.order}</AdminTableCell>
+                  <AdminTableCell>
                     <AdminBadge tone={image.published ? "success" : "warning"}>
                       {image.published ? "Live" : "Hidden"}
                     </AdminBadge>
-                  </div>
-                  <p className="text-xs text-amesa-muted">{image.category}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`/admin/gallery?edit=${image.id}`}
-                    className="rounded-xl border border-amesa-border px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
-                  >
-                    Edit
-                  </a>
-                  {process.env.DATABASE_URL ? (
-                    <ConfirmDeleteButton action={deleteGalleryImage.bind(null, image.id)} />
-                  ) : null}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+                  </AdminTableCell>
+                  <AdminTableCell>
+                    <div className="flex gap-1">
+                      <a
+                        href={`/admin/gallery?edit=${image.id}`}
+                        className="rounded-xl border border-amesa-border px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                      >
+                        Edit
+                      </a>
+                      {process.env.DATABASE_URL ? (
+                        <ConfirmDeleteButton action={deleteGalleryImage.bind(null, image.id)} />
+                      ) : null}
+                    </div>
+                  </AdminTableCell>
+                </AdminTableRow>
+              ))}
+            </AdminTableBody>
+          </AdminTable>
+        </AdminTableWrap>
+        <Suspense fallback={null}>
+          <AdminPagination page={paged.page} totalPages={paged.totalPages} total={paged.total} />
+        </Suspense>
+        </>
       )}
     </div>
   );

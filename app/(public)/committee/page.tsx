@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getCommitteeMembers } from "@/lib/data";
+import { committeeJsonLd, createPageMetadata, jsonLdScript } from "@/lib/seo";
 
 // CMS-managed: never serve a build-time snapshot of members.
 export const dynamic = "force-dynamic";
@@ -25,16 +24,20 @@ export default async function CommitteePage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Committee", path: "/committee" },
-        ]}
-      />
+      {members.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScript(committeeJsonLd(members))}
+        />
+      ) : null}
       <PageHero
         eyebrow="Leadership"
         title="Committee members"
         description="Meet the educators guiding AMESA Limpopo programmes and provincial initiatives."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Committee", path: "/committee" },
+        ]}
       />
       <Section>
         <Container>

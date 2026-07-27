@@ -1,6 +1,6 @@
 /** Local brand imagery in /public/images */
 export const siteImages = {
-  logo: "/images/amesa-logo.png",
+  logo: "/images/amesa-new-logo.jpeg",
   pjozzLogo: "/images/pjozz-logo.png",
   heroBanner: "/images/hero-banner.jpeg",
   heroConference: "/images/hero-conference.jpeg",

@@ -6,16 +6,18 @@
   --amesa-secondary: #07122d;
   --amesa-accent: #1e4fa8;
   --amesa-cta-end: #e63946;
-  --amesa-bg: #f8fafc;
+  --amesa-bg: #f4f7fb;
   --amesa-surface: #ffffff;
   --amesa-ink: #111827;
   --amesa-muted: #4b5563;
   --amesa-border: #e5e7eb;
   --amesa-success: #16a34a;
   --amesa-warning: #f59e0b;
+  --amesa-math-grid: rgba(30, 79, 168, 0.07);
+  --amesa-math-grid-strong: rgba(30, 79, 168, 0.12);
   --amesa-hero-gradient: linear-gradient(135deg, #07122d 0%, #1e4fa8 100%);
   --amesa-cta-gradient: linear-gradient(135deg, #c8102e 0%, #e63946 100%);
-  --background: #f8fafc;
+  --background: #f4f7fb;
   --foreground: #111827;
 }
 
@@ -35,8 +37,8 @@
   --color-amesa-success: var(--amesa-success);
   --color-amesa-warning: var(--amesa-warning);
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-poppins);
-  --font-mono: var(--font-inter);
+  --font-heading: var(--font-source-serif);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 html {
@@ -55,7 +57,8 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-poppins), var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
@@ -78,7 +81,7 @@ h6 {
 
 .prose-amesa h2 {
   color: var(--amesa-ink);
-  font-family: var(--font-poppins), sans-serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 1.5rem;
   font-weight: 700;
   margin-top: 2rem;
@@ -93,4 +96,26 @@ h6 {
   color: var(--amesa-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.bg-math-grid {
+  background-color: var(--amesa-bg);
+  background-image:
+    linear-gradient(to right, var(--amesa-math-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--amesa-math-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bg-math-grid-strong {
+  background-color: var(--amesa-surface);
+  background-image:
+    linear-gradient(to right, var(--amesa-math-grid-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--amesa-math-grid-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--amesa-math-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--amesa-math-grid) 1px, transparent 1px);
+  background-size: 112px 112px, 112px 112px, 28px 28px, 28px 28px;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
 }

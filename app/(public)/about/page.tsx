@@ -2,25 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
-import { siteImages } from "@/lib/images";
 import { getHomepageContent } from "@/lib/data";
-import { createPageMetadata } from "@/lib/seo";
-import { BookOpen, Compass, Heart, Lightbulb, Target, Users } from "lucide-react";
+import { siteImages } from "@/lib/images";
+import { aboutPageJsonLd, createPageMetadata, jsonLdScript } from "@/lib/seo";
+import { BookOpen, Compass, FunctionSquare, Sigma, Triangle, Users, Award } from "lucide-react";
 
 export const metadata: Metadata = createPageMetadata({
   title: "About",
   description:
     "Learn about AMESA Limpopo — our history, mission, vision, values, and commitment to mathematics education across Limpopo Province.",
   path: "/about",
-  image: siteImages.heroBanner,
 });
 
 const values = [
   {
-    icon: Target,
+    icon: Award,
     title: "Excellence",
-    text: "We pursue high standards in teaching, learning, and professional practice.",
+    text: "We pursue high standards in teaching, learning, and mathematical practice.",
   },
   {
     icon: Users,
@@ -28,12 +26,12 @@ const values = [
     text: "We strengthen mathematics education through shared expertise and networks.",
   },
   {
-    icon: Heart,
+    icon: Triangle,
     title: "Inclusion",
     text: "Every learner and educator deserves access to quality mathematics opportunities.",
   },
   {
-    icon: Lightbulb,
+    icon: FunctionSquare,
     title: "Innovation",
     text: "We encourage creative pedagogy and evidence-informed classroom approaches.",
   },
@@ -44,16 +42,22 @@ export default async function AboutPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "About", path: "/about" },
-        ]}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(
+          aboutPageJsonLd(
+            "Learn about AMESA Limpopo — our history, mission, vision, values, and commitment to mathematics education across Limpopo Province.",
+          ),
+        )}
       />
       <PageHero
         eyebrow="About AMESA Limpopo"
         title="Building stronger mathematics education in Limpopo"
         description="The Association for Mathematics Education of South Africa — Limpopo (AMESA Limpopo) supports educators and learners through professional development, competitions, and community."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ]}
       />
 
       <Section>
@@ -91,7 +95,7 @@ export default async function AboutPage() {
         <Container>
           <div className="grid gap-8 md:grid-cols-2">
             <Card className="p-8">
-              <BookOpen className="mb-3 h-6 w-6 text-amesa-primary" />
+              <Sigma className="mb-3 h-6 w-6 text-amesa-primary" />
               <h2 className="font-heading text-2xl font-bold">Mission</h2>
               <p className="mt-3 leading-relaxed text-amesa-muted">
                 {home.mission ||
@@ -99,7 +103,7 @@ export default async function AboutPage() {
               </p>
             </Card>
             <Card className="p-8">
-              <Target className="mb-3 h-6 w-6 text-amesa-accent" />
+              <Compass className="mb-3 h-6 w-6 text-amesa-accent" />
               <h2 className="font-heading text-2xl font-bold">Vision</h2>
               <p className="mt-3 leading-relaxed text-amesa-muted">
                 {home.vision ||
@@ -123,7 +127,7 @@ export default async function AboutPage() {
               />
               <div className="absolute inset-0 bg-amesa-hero opacity-90" />
               <div className="relative p-8 md:p-10">
-                <Compass className="mb-4 h-8 w-8 text-white/90" />
+                <FunctionSquare className="mb-4 h-8 w-8 text-white/90" />
                 <h2 className="font-heading text-2xl font-bold">
                   Why mathematics education matters
                 </h2>

@@ -237,17 +237,80 @@ export async function updateRegistrationStatus(
 ) {
   await requireAdmin();
   dbReady();
-  const status = String(formData.get("status") || "NEW");
+  const status = String(formData.get("status") || "PENDING");
+  const adminNotes = String(formData.get("adminNotes") || "") || null;
+  const isFinal = status === "APPROVED" || status === "REJECTED";
+
+  const data = {
+    status,
+    adminNotes,
+    reviewedAt: isFinal ? new Date() : null,
+  };
 
   if (kind === "olympiad") {
-    await prisma.olympiadRegistration.update({ where: { id }, data: { status } });
+    await prisma.olympiadRegistration.update({ where: { id }, data });
   } else {
-    await prisma.membershipInquiry.update({ where: { id }, data: { status } });
+    await prisma.membershipInquiry.update({ where: { id }, data });
   }
 
   revalidatePath("/admin/registrations");
   revalidatePath("/admin/dashboard");
   redirect("/admin/registrations?flash=marked");
+}
+
+export async function approveRegistration(kind: "olympiad" | "membership", id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+  const adminNotes = String(formData.get("adminNotes") || "") || null;
+  const data = { status: "APPROVED", adminNotes, reviewedAt: new Date() };
+
+  if (kind === "olympiad") {
+    await prisma.olympiadRegistration.update({ where: { id }, data });
+  } else {
+    await prisma.membershipInquiry.update({ where: { id }, data });
+  }
+
+  revalidatePath("/admin/registrations");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/registrations?flash=approved");
+}
+
+export async function rejectRegistration(kind: "olympiad" | "membership", id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+  const adminNotes = String(formData.get("adminNotes") || "") || null;
+  const data = { status: "REJECTED", adminNotes, reviewedAt: new Date() };
+
+  if (kind === "olympiad") {
+    await prisma.olympiadRegistration.update({ where: { id }, data });
+  } else {
+    await prisma.membershipInquiry.update({ where: { id }, data });
+  }
+
+  revalidatePath("/admin/registrations");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/registrations?flash=rejected");
+}
+
+export async function markRegistrationUnderReview(
+  kind: "olympiad" | "membership",
+  id: string,
+  formData: FormData,
+) {
+  await requireAdmin();
+  dbReady();
+  const adminNotes = String(formData.get("adminNotes") || "") || null;
+  const data = { status: "UNDER_REVIEW", adminNotes, reviewedAt: null };
+
+  if (kind === "olympiad") {
+    await prisma.olympiadRegistration.update({ where: { id }, data });
+  } else {
+    await prisma.membershipInquiry.update({ where: { id }, data });
+  }
+
+  revalidatePath("/admin/registrations");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/registrations?flash=reviewing");
 }
 
 export async function createDocument(formData: FormData) {
@@ -261,6 +324,8 @@ export async function createDocument(formData: FormData) {
     | "RESOURCE"
     | "OLYMPIAD"
     | "QUESTION_PAPER"
+    | "PUBLICATION"
+    | "PRESENTATION"
     | "CONFERENCE"
     | "WORKSHOP"
     | "OTHER";
@@ -302,6 +367,8 @@ export async function updateDocument(id: string, formData: FormData) {
     | "RESOURCE"
     | "OLYMPIAD"
     | "QUESTION_PAPER"
+    | "PUBLICATION"
+    | "PRESENTATION"
     | "CONFERENCE"
     | "WORKSHOP"
     | "OTHER";
@@ -465,4 +532,117 @@ export async function updateSettings(formData: FormData) {
   revalidatePath("/about");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?flash=saved");
+}
+
+export async function createBankAccount(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.bankAccount.create({
+    data: {
+      bankName: String(formData.get("bankName") || ""),
+      accountNumber: String(formData.get("accountNumber") || ""),
+      accountName: String(formData.get("accountName") || "") || null,
+      branchCode: String(formData.get("branchCode") || "") || null,
+      accountType: String(formData.get("accountType") || "") || null,
+      category: String(formData.get("category") || "OLYMPIAD") as
+        | "OLYMPIAD"
+        | "MEMBERSHIP"
+        | "CONFERENCE",
+      description: String(formData.get("description") || "") || null,
+      reference: String(formData.get("reference") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/olympiads");
+  revalidatePath("/membership");
+  revalidatePath("/admin/banking");
+  redirect("/admin/banking?flash=created");
+}
+
+export async function updateBankAccount(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.bankAccount.update({
+    where: { id },
+    data: {
+      bankName: String(formData.get("bankName") || ""),
+      accountNumber: String(formData.get("accountNumber") || ""),
+      accountName: String(formData.get("accountName") || "") || null,
+      branchCode: String(formData.get("branchCode") || "") || null,
+      accountType: String(formData.get("accountType") || "") || null,
+      category: String(formData.get("category") || "OLYMPIAD") as
+        | "OLYMPIAD"
+        | "MEMBERSHIP"
+        | "CONFERENCE",
+      description: String(formData.get("description") || "") || null,
+      reference: String(formData.get("reference") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/olympiads");
+  revalidatePath("/membership");
+  revalidatePath("/admin/banking");
+  redirect("/admin/banking?flash=updated");
+}
+
+export async function deleteBankAccount(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.bankAccount.delete({ where: { id } });
+  revalidatePath("/olympiads");
+  revalidatePath("/membership");
+  revalidatePath("/admin/banking");
+  redirect("/admin/banking?flash=deleted");
+}
+
+export async function updateFormSettings(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  const data = {
+    olympiadFeePerLearner: Number(formData.get("olympiadFeePerLearner") || 7),
+    rateIndividualSA: Number(formData.get("rateIndividualSA") || 200),
+    rateInstitutionalSA: Number(formData.get("rateInstitutionalSA") || 600),
+    rateAssociateSA: Number(formData.get("rateAssociateSA") || 75),
+    rateIndividualAfrica: Number(formData.get("rateIndividualAfrica") || 260),
+    rateNonAfrican: Number(formData.get("rateNonAfrican") || 100),
+    rateLifeMembership: Number(formData.get("rateLifeMembership") || 4000),
+    membershipPhone: String(formData.get("membershipPhone") || "") || null,
+    membershipFax: String(formData.get("membershipFax") || "") || null,
+    membershipEmail: String(formData.get("membershipEmail") || "") || null,
+    membershipPostalAddress: String(formData.get("membershipPostalAddress") || "") || null,
+  };
+
+  const existing = await prisma.formSettings.findFirst();
+  if (existing) {
+    await prisma.formSettings.update({ where: { id: existing.id }, data });
+  } else {
+    await prisma.formSettings.create({ data });
+  }
+
+  revalidatePath("/olympiads");
+  revalidatePath("/membership");
+  revalidatePath("/admin/forms");
+  redirect("/admin/forms?flash=saved");
+}
+
+export async function deleteRegistration(kind: "olympiad" | "membership", id: string) {
+  await requireAdmin();
+  dbReady();
+
+  if (kind === "olympiad") {
+    await prisma.olympiadRegistration.delete({ where: { id } });
+  } else {
+    await prisma.membershipInquiry.delete({ where: { id } });
+  }
+
+  revalidatePath("/admin/registrations");
+  revalidatePath("/admin/dashboard");
+  redirect("/admin/registrations?flash=deleted");
 }

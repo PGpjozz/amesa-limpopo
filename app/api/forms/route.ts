@@ -5,22 +5,48 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const olympiadSchema = z.object({
   schoolName: z.string().min(2),
+  circuit: z.string().optional(),
   district: z.string().optional(),
-  contactName: z.string().min(2),
-  contactEmail: z.string().email(),
+  contactName: z.string().optional(),
+  contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().optional(),
-  learnerCount: z.coerce.number().int().positive().optional(),
+  level1Count: z.coerce.number().int().min(0).default(0),
+  level2Count: z.coerce.number().int().min(0).default(0),
+  level3Count: z.coerce.number().int().min(0).default(0),
+  learnerCount: z.coerce.number().int().min(0).optional(),
+  totalAmount: z.coerce.number().min(0).optional(),
   phase: z.string().optional(),
   notes: z.string().optional(),
 });
 
 const membershipSchema = z.object({
-  fullName: z.string().min(2),
+  membershipNumber: z.string().optional(),
+  region: z.string().min(1),
+  branch: z.string().optional(),
+  membershipType: z.string().optional(),
+  fieldOfInterest: z.string().optional(),
+  surname: z.string().optional(),
+  firstName: z.string().optional(),
+  title: z.string().optional(),
+  fullName: z.string().optional(),
   email: z.string().email(),
   phone: z.string().optional(),
+  fax: z.string().optional(),
+  postalAddress: z.string().optional(),
+  postalCode: z.string().optional(),
   school: z.string().optional(),
+  institutionName: z.string().optional(),
   role: z.string().optional(),
-  membershipType: z.string().optional(),
+  studentInstitution: z.string().optional(),
+  institutionalDesignation: z.string().optional(),
+  institutionalName: z.string().optional(),
+  institutionalPostalAddress: z.string().optional(),
+  institutionalPostalCode: z.string().optional(),
+  institutionalPhone: z.string().optional(),
+  institutionalFax: z.string().optional(),
+  institutionalEmail: z.string().optional(),
+  paymentMethod: z.string().optional(),
+  paymentAmount: z.coerce.number().min(0).optional(),
   message: z.string().optional(),
 });
 
@@ -37,6 +63,19 @@ async function requireDb() {
     );
   }
   return null;
+}
+
+function resolveFullName(data: z.infer<typeof membershipSchema>) {
+  if (data.fullName?.trim()) return data.fullName.trim();
+  const parts = [data.firstName, data.surname].filter(Boolean);
+  if (parts.length > 0) return parts.join(" ").trim();
+  if (data.institutionalName?.trim()) return data.institutionalName.trim();
+  return "Unknown";
+}
+
+function resolveEmail(data: z.infer<typeof membershipSchema>) {
+  if (data.email?.trim()) return data.email.trim();
+  return data.institutionalEmail?.trim() || "";
 }
 
 export async function POST(request: Request) {
@@ -60,7 +99,21 @@ export async function POST(request: Request) {
       if (!parsed.success) {
         return NextResponse.json({ error: "Invalid input" }, { status: 400 });
       }
-      await prisma.olympiadRegistration.create({ data: parsed.data });
+      const { level1Count, level2Count, level3Count, contactEmail, ...rest } = parsed.data;
+      const totalLearners = level1Count + level2Count + level3Count;
+      if (totalLearners < 1) {
+        return NextResponse.json({ error: "Please enter at least one learner." }, { status: 400 });
+      }
+      await prisma.olympiadRegistration.create({
+        data: {
+          ...rest,
+          level1Count,
+          level2Count,
+          level3Count,
+          learnerCount: totalLearners,
+          contactEmail: contactEmail || null,
+        },
+      });
       return NextResponse.json({ ok: true });
     }
 
@@ -69,7 +122,17 @@ export async function POST(request: Request) {
       if (!parsed.success) {
         return NextResponse.json({ error: "Invalid input" }, { status: 400 });
       }
-      await prisma.membershipInquiry.create({ data: parsed.data });
+      const email = resolveEmail(parsed.data);
+      if (!email) {
+        return NextResponse.json({ error: "Email is required." }, { status: 400 });
+      }
+      await prisma.membershipInquiry.create({
+        data: {
+          ...parsed.data,
+          fullName: resolveFullName(parsed.data),
+          email,
+        },
+      });
       return NextResponse.json({ ok: true });
     }
 

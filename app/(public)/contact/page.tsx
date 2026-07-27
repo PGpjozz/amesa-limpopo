@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { ContactForm } from "@/components/contact/contact-form";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getContactInfo } from "@/lib/data";
-import { contactPageJsonLd, jsonLdScript } from "@/lib/seo";
+import { contactPageJsonLd, createPageMetadata, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
@@ -25,12 +23,6 @@ export default async function ContactPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Contact", path: "/contact" },
-        ]}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(contactPageJsonLd())}
@@ -39,6 +31,10 @@ export default async function ContactPage() {
         eyebrow="Contact"
         title="We would love to hear from you"
         description="Reach the provincial committee for programme support, partnerships, and general enquiries."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ]}
       />
       <Section>
         <Container className="grid gap-8 lg:grid-cols-2">

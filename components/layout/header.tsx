@@ -107,6 +107,7 @@ export function Header() {
           </div>
         </nav>
       ) : null}
+      <div className="h-1 bg-math-grid-strong" aria-hidden />
     </header>
   );
 }

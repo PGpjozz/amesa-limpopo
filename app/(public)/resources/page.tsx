@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { FileText, Lightbulb, Presentation, Puzzle } from "lucide-react";
+import { Presentation, Puzzle, Shapes } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { getDocuments } from "@/lib/data";
 import { documentDownloadHref } from "@/lib/document-download";
+import { getDocumentCategoryIcon } from "@/lib/document-icons";
+import { MathIconBadge } from "@/components/ui/math-icon-badge";
+import { absoluteUrl, createPageMetadata, itemListJsonLd, jsonLdScript } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = createPageMetadata({
@@ -29,7 +30,7 @@ const categories = [
     text: "Slides and handouts from recent professional development sessions.",
   },
   {
-    icon: Lightbulb,
+    icon: Shapes,
     title: "Pedagogy guides",
     text: "Practical approaches for assessment, differentiation, and engagement.",
   },
@@ -40,16 +41,36 @@ export default async function ResourcesPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Resources", path: "/resources" },
-        ]}
-      />
+      {resources.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScript(
+            itemListJsonLd({
+              name: "AMESA Limpopo resources",
+              path: "/resources",
+              items: resources.map((doc) => {
+                const href = documentDownloadHref(doc);
+                return {
+                  name: doc.title,
+                  url: href
+                    ? href.startsWith("http")
+                      ? href
+                      : absoluteUrl(href)
+                    : absoluteUrl("/resources"),
+                };
+              }),
+            }),
+          )}
+        />
+      ) : null}
       <PageHero
         eyebrow="Resources"
         title="Tools for better mathematics teaching"
         description="Curated materials to support classrooms, training days, and learner enrichment."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+        ]}
       />
 
       <Section>
@@ -76,12 +97,12 @@ export default async function ResourcesPage() {
           />
           <div className="space-y-3">
             {resources.length > 0 ? (
-              resources.map((doc) => (
+              resources.map((doc) => {
+                const Icon = getDocumentCategoryIcon(doc.category);
+                return (
                 <Card key={doc.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amesa-primary/10 text-amesa-primary">
-                      <FileText className="h-5 w-5" />
-                    </span>
+                    <MathIconBadge icon={Icon} size="sm" />
                     <div>
                       <h3 className="font-semibold text-amesa-ink">{doc.title}</h3>
                       <p className="text-sm text-amesa-muted">{doc.description}</p>
@@ -100,7 +121,8 @@ export default async function ResourcesPage() {
                     <span className="text-sm text-amesa-muted">Unavailable</span>
                   )}
                 </Card>
-              ))
+                );
+              })
             ) : (
               <Card className="p-8 text-center text-amesa-muted">
                 Resource documents will appear here once uploaded by administrators.

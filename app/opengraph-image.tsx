@@ -18,9 +18,26 @@ export default function OpenGraphImage() {
           padding: "64px",
           background: "linear-gradient(135deg, #07122D 0%, #1E4FA8 100%)",
           color: "white",
-          fontFamily: "sans-serif",
+          fontFamily: "Georgia, serif",
+          position: "relative",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: 0.12,
+            backgroundImage:
+              "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+        <div style={{ position: "absolute", right: 64, top: 48, fontSize: 120, opacity: 0.1 }}>
+          π
+        </div>
+        <div style={{ position: "absolute", left: 64, bottom: 120, fontSize: 96, opacity: 0.1 }}>
+          ∑
+        </div>
         <div
           style={{
             display: "flex",
@@ -29,6 +46,7 @@ export default function OpenGraphImage() {
             fontSize: 28,
             fontWeight: 700,
             letterSpacing: "-0.02em",
+            position: "relative",
           }}
         >
           <div
@@ -40,14 +58,15 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 22,
+              fontSize: 28,
+              fontFamily: "monospace",
             }}
           >
-            AL
+            ∑
           </div>
           {siteConfig.name}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, position: "relative" }}>
           <div
             style={{
               fontSize: 58,
@@ -60,10 +79,12 @@ export default function OpenGraphImage() {
             Mathematics education across Limpopo
           </div>
           <div style={{ fontSize: 28, color: "#DBEAFE", maxWidth: 860, lineHeight: 1.35 }}>
-            Olympiads, workshops, conferences, and resources for teachers and learners.
+            Olympiads, problem-solving, workshops, and resources for teachers and learners.
           </div>
         </div>
-        <div style={{ fontSize: 22, color: "#BFDBFE" }}>Polokwane · Limpopo · South Africa</div>
+        <div style={{ fontSize: 22, color: "#BFDBFE", position: "relative" }}>
+          Polokwane · Limpopo · South Africa
+        </div>
       </div>
     ),
     { ...size },

@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
-import { Award, BookOpen, CalendarDays, Trophy } from "lucide-react";
+import { Award, Calculator, CalendarDays, Trophy } from "lucide-react";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registration-form";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
-import { DocumentDownloadList } from "@/components/downloads/document-download-list";
+import { BankingDetailsList } from "@/components/banking/banking-details";
 import { FaqJsonLd } from "@/components/seo/faq-json-ld";
-import { getDocuments } from "@/lib/data";
+import { DocumentDownloadList } from "@/components/downloads/document-download-list";
+import { getDocuments, getBankAccounts, getFormSettings } from "@/lib/data";
 import { documentDownloadHref } from "@/lib/document-download";
 import { siteImages } from "@/lib/images";
 import { cn } from "@/lib/utils";
@@ -65,9 +65,11 @@ const rounds = [
 ];
 
 export default async function OlympiadsPage() {
-  const [questionPapers, circulars] = await Promise.all([
+  const [questionPapers, circulars, olympiadBanks, formSettings] = await Promise.all([
     getDocuments("QUESTION_PAPER"),
     getDocuments("CIRCULAR"),
+    getBankAccounts("OLYMPIAD"),
+    getFormSettings(),
   ]);
   const olympiadCircular =
     circulars.find((doc) => /olympiad/i.test(doc.title) || /olympiad/i.test(doc.fileName)) ??
@@ -75,16 +77,14 @@ export default async function OlympiadsPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Olympiads", path: "/olympiads" },
-        ]}
-      />
       <PageHero
         eyebrow="Olympiads"
         title="Challenge. Compete. Celebrate mathematics."
         description="Olympiads inspire problem-solving confidence and identify talent across Limpopo schools."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Olympiads", path: "/olympiads" },
+        ]}
       />
 
       <Section>
@@ -108,7 +108,7 @@ export default async function OlympiadsPage() {
                 text: "Structured rounds designed for junior and FET learners.",
               },
               {
-                icon: BookOpen,
+                icon: Calculator,
                 title: "Training support",
                 text: "Workshops and previous question papers help educators prepare teams.",
               },
@@ -224,13 +224,15 @@ export default async function OlympiadsPage() {
                 Download circular (PDF)
               </a>
             </Card>
+
+            <BankingDetailsList accounts={olympiadBanks} title="Olympiads banking details" />
           </div>
           <Card className="p-6 md:p-8">
             <h2 className="font-heading text-xl font-bold">Registration form</h2>
             <p className="mt-2 mb-6 text-sm text-amesa-muted">
-              Complete this form on behalf of your school. Required fields are marked.
+              Complete this form on behalf of your school. Fee: R{formSettings.olympiadFeePerLearner} per learner.
             </p>
-            <OlympiadRegistrationForm />
+            <OlympiadRegistrationForm feePerLearner={formSettings.olympiadFeePerLearner} />
           </Card>
         </Container>
       </Section>

@@ -16,6 +16,7 @@ export const siteConfig = {
     youtube: "https://www.youtube.com/@amesalimpopo",
     linkedin: "https://www.linkedin.com/company/amesa",
   },
+  twitterHandle: "@amesalimpopo",
 } as const;
 
 export const navLinks = [
@@ -68,6 +69,8 @@ export const adminNavLinks = [
   { href: "/admin/downloads", label: "Downloads", icon: "FileDown" },
   { href: "/admin/committee", label: "Committee", icon: "Users" },
   { href: "/admin/registrations", label: "Registrations", icon: "ClipboardList" },
+  { href: "/admin/banking", label: "Banking", icon: "Landmark" },
+  { href: "/admin/forms", label: "Forms & Rates", icon: "FileText" },
   { href: "/admin/messages", label: "Messages", icon: "Mail" },
   { href: "/admin/newsletter", label: "Newsletter", icon: "Send" },
   { href: "/admin/settings", label: "Settings", icon: "Settings" },

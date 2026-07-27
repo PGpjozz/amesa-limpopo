@@ -1,45 +1,65 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Card } from "@/components/ui/section";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   AdminPageHeader,
   DemoModeBanner,
 } from "@/components/admin/page-header";
+import {
+  AdminListSummary,
+  AdminTable,
+  AdminTableBody,
+  AdminTableCell,
+  AdminTableHead,
+  AdminTableHeadCell,
+  AdminTableRow,
+  AdminTableWrap,
+} from "@/components/admin/admin-table";
 import { AdminSearchBar } from "@/components/admin/search-bar";
+import { AdminPagination } from "@/components/admin/admin-pagination";
+import { SortLink } from "@/components/admin/sort-link";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete";
 import { deleteNewsletterSubscriber } from "@/lib/actions";
 import { prisma } from "@/lib/prisma";
+import { matchesQuery, parseSortDir, sortRows, parsePage, paginateArray } from "@/lib/admin-list";
+import { buildCsv } from "@/lib/csv";
 import { formatDate, cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Newsletter" };
 
-type Props = { searchParams: Promise<{ q?: string }> };
+type Props = { searchParams: Promise<{ q?: string; sort?: string; dir?: string; page?: string }> };
 
 export default async function AdminNewsletterPage({ searchParams }: Props) {
-  const { q = "" } = await searchParams;
+  const { q = "", sort, dir: dirParam, page: pageParam } = await searchParams;
+  const dir = parseSortDir(dirParam);
+
   const all = process.env.DATABASE_URL
     ? await prisma.newsletterSubscriber
         .findMany({ orderBy: { createdAt: "desc" } })
         .catch(() => [])
     : [];
 
-  const subscribers = all.filter((item) => {
-    const haystack = `${item.email} ${item.name || ""}`.toLowerCase();
-    return !q || haystack.includes(q.toLowerCase());
-  });
+  const filtered = all.filter((item) => matchesQuery(`${item.email} ${item.name || ""}`, q));
 
-  const csv = [
+  const sorted = sortRows(
+    filtered,
+    sort,
+    dir,
+    {
+      email: (i) => i.email,
+      name: (i) => i.name ?? "",
+      createdAt: (i) => i.createdAt,
+    },
+    "createdAt",
+  );
+
+  const paged = paginateArray(sorted, parsePage(pageParam));
+
+  const csv = buildCsv(
     ["Email", "Name", "Subscribed"],
-    ...subscribers.map((item) => [
-      item.email,
-      item.name || "",
-      item.createdAt.toISOString(),
-    ]),
-  ]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-    .join("\n");
+    sorted.map((item) => [item.email, item.name || "", item.createdAt.toISOString()]),
+  );
 
   return (
     <div className="space-y-6">
@@ -47,7 +67,7 @@ export default async function AdminNewsletterPage({ searchParams }: Props) {
         title="Newsletter"
         description={`${all.length} subscriber${all.length === 1 ? "" : "s"} from the website footer.`}
       >
-        {subscribers.length > 0 ? (
+        {sorted.length > 0 ? (
           <a
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`}
             download="newsletter-subscribers.csv"
@@ -62,42 +82,71 @@ export default async function AdminNewsletterPage({ searchParams }: Props) {
         <AdminSearchBar placeholder="Search email or name…" />
       </Suspense>
 
-      {subscribers.length === 0 ? (
+      <AdminListSummary from={paged.from} to={paged.to} total={paged.total} />
+
+      {paged.total === 0 ? (
         <EmptyState
-          title="No subscribers yet"
+          title="No subscribers found"
           description="Newsletter signups from the public footer will appear here."
         />
       ) : (
-        <div className="space-y-3">
-          {subscribers.map((item) => (
-            <Card
-              key={item.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <p className="font-semibold text-amesa-ink">{item.email}</p>
-                <p className="text-xs text-amesa-muted">
-                  {item.name || "No name"} · Joined {formatDate(item.createdAt)}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <a
-                  href={`mailto:${item.email}`}
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-                >
-                  Email
-                </a>
-                {process.env.DATABASE_URL ? (
-                  <ConfirmDeleteButton
-                    action={deleteNewsletterSubscriber.bind(null, item.id)}
-                    label="Remove"
-                    confirmLabel="Confirm remove"
-                  />
-                ) : null}
-              </div>
-            </Card>
-          ))}
-        </div>
+        <>
+        <AdminTableWrap>
+          <AdminTable>
+            <AdminTableHead>
+              <tr>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Email">
+                    <SortLink field="email" label="Email" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Name">
+                    <SortLink field="name" label="Name" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>
+                  <Suspense fallback="Subscribed">
+                    <SortLink field="createdAt" label="Subscribed" />
+                  </Suspense>
+                </AdminTableHeadCell>
+                <AdminTableHeadCell>Actions</AdminTableHeadCell>
+              </tr>
+            </AdminTableHead>
+            <AdminTableBody>
+              {paged.items.map((item) => (
+                <AdminTableRow key={item.id}>
+                  <AdminTableCell className="font-medium">{item.email}</AdminTableCell>
+                  <AdminTableCell>{item.name || "—"}</AdminTableCell>
+                  <AdminTableCell className="whitespace-nowrap text-amesa-muted">
+                    {formatDate(item.createdAt)}
+                  </AdminTableCell>
+                  <AdminTableCell>
+                    <div className="flex gap-1">
+                      <a
+                        href={`mailto:${item.email}`}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                      >
+                        Email
+                      </a>
+                      {process.env.DATABASE_URL ? (
+                        <ConfirmDeleteButton
+                          action={deleteNewsletterSubscriber.bind(null, item.id)}
+                          label="Remove"
+                          confirmLabel="Confirm"
+                        />
+                      ) : null}
+                    </div>
+                  </AdminTableCell>
+                </AdminTableRow>
+              ))}
+            </AdminTableBody>
+          </AdminTable>
+        </AdminTableWrap>
+        <Suspense fallback={null}>
+          <AdminPagination page={paged.page} totalPages={paged.totalPages} total={paged.total} />
+        </Suspense>
+        </>
       )}
     </div>
   );

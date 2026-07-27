@@ -4,10 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero, Container, Section, Card } from "@/components/ui/section";
 import { buttonVariants } from "@/components/ui/button";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getEventBySlug, getAllEvents } from "@/lib/data";
 import { formatDate, cn } from "@/lib/utils";
-import { createPageMetadata, eventJsonLd, jsonLdScript } from "@/lib/seo";
+import { createNotFoundMetadata, createPageMetadata, eventJsonLd, jsonLdScript } from "@/lib/seo";
 import { Calendar, Clock, MapPin, ExternalLink } from "lucide-react";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
-  if (!event) return { title: "Event" };
+  if (!event) return createNotFoundMetadata("Event not found");
 
   return createPageMetadata({
     title: event.title,
@@ -38,13 +37,6 @@ export default async function EventDetailPage({ params }: Props) {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Events", path: "/events" },
-          { name: event.title, path: `/events/${event.slug}` },
-        ]}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
@@ -59,7 +51,15 @@ export default async function EventDetailPage({ params }: Props) {
           }),
         )}
       />
-      <PageHero title={event.title} description={formatDate(event.date)} />
+      <PageHero
+        title={event.title}
+        description={formatDate(event.date)}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Events", path: "/events" },
+          { name: event.title, path: `/events/${event.slug}` },
+        ]}
+      />
       <Section>
         <Container className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
           <div>

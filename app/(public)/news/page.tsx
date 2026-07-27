@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
 import { EmptyState } from "@/components/ui/empty-state";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllNews } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
-import { itemListJsonLd, jsonLdScript } from "@/lib/seo";
+import { createPageMetadata, itemListJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "News",
@@ -28,12 +26,6 @@ export default async function NewsPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "News", path: "/news" },
-        ]}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
@@ -51,6 +43,10 @@ export default async function NewsPage() {
         eyebrow="News"
         title="Announcements & updates"
         description="Stories, circular highlights, and programme news from AMESA Limpopo."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "News", path: "/news" },
+        ]}
       />
       <Section>
         <Container>

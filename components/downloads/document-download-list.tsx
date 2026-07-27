@@ -1,8 +1,9 @@
 import type { Document } from "@prisma/client";
-import { FileDown } from "lucide-react";
 import { Card } from "@/components/ui/section";
+import { MathIconBadge } from "@/components/ui/math-icon-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { documentCategoryLabels } from "@/lib/document-categories";
+import { getDocumentCategoryIcon } from "@/lib/document-icons";
 import { documentDownloadHref } from "@/lib/document-download";
 import { formatDate, cn } from "@/lib/utils";
 
@@ -15,15 +16,15 @@ export function DocumentDownloadList({
 }) {
   return (
     <div className="space-y-3">
-      {documents.map((doc) => (
+      {documents.map((doc) => {
+        const Icon = getDocumentCategoryIcon(doc.category);
+        return (
         <Card
           key={doc.id}
           className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amesa-primary/10 text-amesa-primary">
-              <FileDown className="h-5 w-5" />
-            </span>
+            <MathIconBadge icon={Icon} />
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <h2 className="font-semibold text-amesa-ink">{doc.title}</h2>
@@ -54,7 +55,8 @@ export function DocumentDownloadList({
             <span className="text-sm text-amesa-muted">File unavailable</span>
           )}
         </Card>
-      ))}
+        );
+      })}
     </div>
   );
 }

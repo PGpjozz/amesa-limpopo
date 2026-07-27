@@ -5,6 +5,7 @@ import { navGroups, siteConfig } from "@/lib/constants";
 import { siteImages } from "@/lib/images";
 import { getContactInfo } from "@/lib/data";
 import { Container } from "@/components/ui/section";
+import { MathHeroPattern } from "@/components/ui/math-pattern";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { SocialLinks } from "@/components/layout/social-links";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
@@ -16,8 +17,9 @@ export async function Footer() {
   const address = contact.address || siteConfig.address;
 
   return (
-    <footer className="border-t border-amesa-border bg-amesa-secondary text-slate-300">
-      <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="relative overflow-hidden border-t border-amesa-border bg-amesa-secondary text-slate-300">
+      <MathHeroPattern className="opacity-[0.07]" />
+      <Container className="relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           <div className="mb-4">
             <BrandLogo variant="dark" size="md" />
@@ -85,7 +87,7 @@ export async function Footer() {
         </div>
       </Container>
 
-      <div className="border-t border-white/10">
+      <div className="relative border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-4 py-5 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.

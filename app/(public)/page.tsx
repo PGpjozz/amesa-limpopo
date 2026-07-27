@@ -3,14 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
-  Calendar,
+  Award,
+  Calculator,
   FileText,
   GraduationCap,
-  Target,
+  Puzzle,
+  Shapes,
+  Sigma,
+  Trophy,
   Users,
 } from "lucide-react";
 import { FadeIn } from "@/components/ui/fade-in";
+import { MathHeroPattern, MathTagline } from "@/components/ui/math-pattern";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, Container, Section, SectionHeading } from "@/components/ui/section";
 import {
@@ -50,7 +54,6 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     path: "/",
-    image: siteImages.heroBanner,
     imageAlt: "AMESA Limpopo mathematics education programmes in Limpopo",
     keywords: [
       "AMESA Limpopo",
@@ -76,10 +79,31 @@ export default async function HomePage() {
   ]);
 
   const stats = [
-    { label: "Members", value: home.statsMembers ?? 850, icon: Users },
+    { label: "Maths educators", value: home.statsMembers ?? 850, icon: Users },
     { label: "Schools reached", value: home.statsSchools ?? 320, icon: GraduationCap },
-    { label: "Events hosted", value: home.statsEvents ?? 48, icon: Calendar },
-    { label: "Years of service", value: home.statsYears ?? 25, icon: Target },
+    { label: "Olympiads & events", value: home.statsEvents ?? 48, icon: Trophy },
+    { label: "Years of service", value: home.statsYears ?? 25, icon: Sigma },
+  ];
+
+  const mathPillars = [
+    {
+      icon: Calculator,
+      title: "Problem-solving",
+      text: "Olympiads, past papers, and classroom tasks that build reasoning and fluency.",
+      href: "/olympiads",
+    },
+    {
+      icon: Puzzle,
+      title: "Teacher development",
+      text: "Workshops, conferences, and resources for stronger mathematics pedagogy.",
+      href: "/resources",
+    },
+    {
+      icon: Award,
+      title: "Learner excellence",
+      text: "Provincial competitions and recognition for outstanding mathematical achievement.",
+      href: "/events",
+    },
   ];
 
   return (
@@ -95,11 +119,13 @@ export default async function HomePage() {
         />
         <div className="absolute inset-0 bg-amesa-hero opacity-85" />
         <div className="absolute inset-0 bg-gradient-to-t from-amesa-secondary/70 via-transparent to-amesa-secondary/30" />
+        <MathHeroPattern />
         <Container className="relative flex min-h-[88vh] flex-col justify-center py-24">
           <FadeIn>
             <div className="mb-5">
               <BrandLogo variant="dark" size="md" />
             </div>
+            <MathTagline className="mb-4" />
             <h1 className="font-heading max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
               {home.heroHeading}
             </h1>
@@ -108,37 +134,37 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href={home.heroCtaLink || "/events"}
+                href={home.heroCtaLink || "/olympiads"}
                 className={cn(buttonVariants({ variant: "primary", size: "lg" }))}
               >
-                {home.heroCtaText || "Explore events"}
+                {home.heroCtaText || "Explore olympiads"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/about"
+                href="/membership"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
                   "border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white hover:text-amesa-ink",
                 )}
               >
-                About AMESA Limpopo
+                Join AMESA Limpopo
               </Link>
             </div>
           </FadeIn>
         </Container>
       </section>
 
-      <Section>
+      <Section mathGrid>
         <Container>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat, i) => (
               <FadeIn key={stat.label} delay={i * 0.05}>
-                <Card className="flex items-center gap-4 p-5 hover:shadow-md">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amesa-primary/10 text-amesa-primary">
+                <Card className="flex items-center gap-4 border-amesa-accent/10 bg-white/90 p-5 backdrop-blur-sm hover:shadow-md">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amesa-accent/10 text-amesa-accent">
                     <stat.icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="font-heading text-2xl font-bold text-amesa-ink">
+                    <p className="font-mono text-2xl font-semibold tabular-nums text-amesa-ink">
                       {stat.value}+
                     </p>
                     <p className="text-sm text-amesa-muted">{stat.label}</p>
@@ -151,6 +177,37 @@ export default async function HomePage() {
       </Section>
 
       <Section className="bg-white">
+        <Container>
+          <SectionHeading
+            eyebrow="What we do"
+            title="Mathematics at the centre of everything we do"
+            description="From classroom practice to provincial olympiads, AMESA Limpopo helps teachers and learners grow in confidence with numbers, patterns, and proof."
+            align="center"
+          />
+          <div className="grid gap-6 md:grid-cols-3">
+            {mathPillars.map((pillar, i) => (
+              <FadeIn key={pillar.title} delay={i * 0.06}>
+                <Link href={pillar.href} className="group block h-full">
+                  <Card className="h-full border-amesa-accent/10 p-6 transition duration-300 hover:-translate-y-1 hover:border-amesa-accent/30 hover:shadow-md">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amesa-primary/10 text-amesa-primary transition group-hover:bg-amesa-primary group-hover:text-white">
+                      <pillar.icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-4 font-heading text-xl font-semibold text-amesa-ink group-hover:text-amesa-primary">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-amesa-muted">{pillar.text}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amesa-accent">
+                      Learn more <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Card>
+                </Link>
+              </FadeIn>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      <Section mathGrid>
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <FadeIn>
@@ -189,7 +246,7 @@ export default async function HomePage() {
           <div className="mb-8 flex items-end justify-between gap-4">
             <SectionHeading
               eyebrow="Stay informed"
-              title="Latest news"
+              title="Latest mathematics news"
               description="Updates from across the province."
             />
             <Link
@@ -291,7 +348,7 @@ export default async function HomePage() {
               <div className="space-y-3">
                 {circulars.slice(0, 3).map((doc) => (
                   <Card key={doc.id} className="flex items-start gap-3 p-4">
-                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-lg bg-amesa-primary/10 text-amesa-primary">
+                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-lg bg-amesa-accent/10 text-amesa-accent">
                       <FileText className="h-5 w-5" />
                     </span>
                     <div>
@@ -317,13 +374,14 @@ export default async function HomePage() {
                   className="object-cover"
                   sizes="(max-width:1024px) 100vw, 40vw"
                 />
-                <div className="absolute inset-0 bg-amesa-hero opacity-90" />
-                <div className="relative flex h-full flex-col justify-end p-8">
-                  <BookOpen className="mb-4 h-8 w-8 text-white/90" />
+            <div className="absolute inset-0 bg-amesa-hero opacity-90" />
+            <MathHeroPattern className="opacity-60" />
+            <div className="relative flex h-full flex-col justify-end p-8">
+                  <Shapes className="mb-4 h-8 w-8 text-white/90" />
                   <h3 className="font-heading text-2xl font-bold">Educational resources</h3>
                   <p className="mt-3 text-blue-50">
-                    Access workshop materials, olympiad papers, and classroom resources curated
-                    for Limpopo educators.
+                    Access workshop materials, olympiad papers, problem-solving tasks, and classroom
+                    resources curated for Limpopo mathematics educators.
                   </p>
                   <Link
                     href="/resources"
@@ -400,9 +458,13 @@ export default async function HomePage() {
               sizes="100vw"
             />
             <div className="absolute inset-0 bg-amesa-cta opacity-90" />
+            <MathHeroPattern className="opacity-50" />
             <div className="relative p-8 md:p-12">
               <div className="max-w-2xl">
-                <h2 className="font-heading text-3xl font-bold md:text-4xl">
+                <p className="font-mono text-sm uppercase tracking-[0.15em] text-red-100/90">
+                  ∑ Join the mathematics community
+                </p>
+                <h2 className="mt-2 font-heading text-3xl font-bold md:text-4xl">
                   Partner with AMESA Limpopo
                 </h2>
                 <p className="mt-3 text-red-50">

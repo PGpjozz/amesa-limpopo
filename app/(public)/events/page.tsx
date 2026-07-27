@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, Container, Section, Card, SectionHeading } from "@/components/ui/section";
 import { FadeIn } from "@/components/ui/fade-in";
 import { EmptyState } from "@/components/ui/empty-state";
-import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { getAllEvents } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { MapPin, Clock } from "lucide-react";
-import { itemListJsonLd, jsonLdScript } from "@/lib/seo";
+import { createPageMetadata, itemListJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Events",
@@ -29,12 +27,6 @@ export default async function EventsPage() {
 
   return (
     <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Events", path: "/events" },
-        ]}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
@@ -52,6 +44,10 @@ export default async function EventsPage() {
         eyebrow="Events"
         title="Conferences, workshops & training"
         description="Discover AMESA Limpopo professional learning opportunities across the province."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Events", path: "/events" },
+        ]}
       />
       <Section>
         <Container>

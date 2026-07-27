@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { siteConfig } from "@/lib/constants";
 import { siteImages } from "@/lib/images";
 import { siteKeywords } from "@/lib/seo";
@@ -12,10 +12,17 @@ const inter = Inter({
   display: "swap",
 });
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -40,7 +47,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: [{ url: siteImages.logo, type: "image/png" }],
+    icon: [{ url: siteImages.logo, type: "image/jpeg" }],
     apple: [{ url: siteImages.logo }],
     shortcut: [siteImages.logo],
   },
@@ -61,18 +68,21 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [
       {
-        url: siteImages.heroBanner,
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "AMESA Limpopo educators and mathematics programmes",
+        alt: "AMESA Limpopo — Mathematics Education in Limpopo",
+        type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
+    site: siteConfig.twitterHandle,
+    creator: siteConfig.twitterHandle,
     title: `${siteConfig.name} | Mathematics Education in Limpopo`,
     description: siteConfig.description,
-    images: [siteImages.heroBanner],
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -98,7 +108,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-ZA"
-      className={`${inter.variable} ${poppins.variable} h-full antialiased`}
+      className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-amesa-bg font-sans text-amesa-ink">
         {children}

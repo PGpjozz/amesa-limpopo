@@ -22,6 +22,7 @@ import {
   getUpcomingEvents,
 } from "@/lib/data";
 import { formatDate, cn } from "@/lib/utils";
+import { registrationStatusLabel, registrationStatusTone } from "@/lib/registrations-export";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -99,7 +100,8 @@ export default async function DashboardPage() {
             <p className="text-sm text-amesa-muted">
               {stats.messages} unread message{stats.messages === 1 ? "" : "s"},{" "}
               {stats.olympiads} new olympiad registration{stats.olympiads === 1 ? "" : "s"},{" "}
-              {stats.memberships} membership enquir{stats.memberships === 1 ? "y" : "ies"}.
+              {stats.memberships} membership application{stats.memberships === 1 ? "" : "s"}{" "}
+              pending review.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -212,7 +214,9 @@ export default async function DashboardPage() {
                       Olympiad · {formatDate(item.createdAt)}
                     </p>
                   </div>
-                  <AdminBadge tone="warning">New</AdminBadge>
+                  <AdminBadge tone={registrationStatusTone(item.status)}>
+                    {registrationStatusLabel(item.status)}
+                  </AdminBadge>
                 </li>
               ))}
               {inbox.memberships.slice(0, 2).map((item) => (
@@ -223,7 +227,9 @@ export default async function DashboardPage() {
                       Membership · {formatDate(item.createdAt)}
                     </p>
                   </div>
-                  <AdminBadge tone="info">New</AdminBadge>
+                  <AdminBadge tone={registrationStatusTone(item.status)}>
+                    {registrationStatusLabel(item.status)}
+                  </AdminBadge>
                 </li>
               ))}
             </ul>

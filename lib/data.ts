@@ -1,7 +1,9 @@
 import type {
+  BankAccount,
   CommitteeMember,
   Document,
   Event,
+  FormSettings,
   GalleryImage,
   HomepageContent,
   News,
@@ -14,12 +16,12 @@ import { siteImages } from "@/lib/images";
 
 const demoHomepage: HomepageContent = {
   id: "demo",
-  heroHeading: "Advancing mathematics education in Limpopo",
+  heroHeading: "Problem-solving, proof, and progress in Limpopo mathematics",
   heroSubheading:
-    "AMESA Limpopo connects educators, learners, and communities to build stronger mathematics teaching and learning across the province.",
+    "AMESA Limpopo supports teachers and learners through olympiads, workshops, conferences, and classroom resources — building confident mathematical thinkers across the province.",
   heroImageUrl: siteImages.heroBanner,
-  heroCtaText: "Explore upcoming events",
-  heroCtaLink: "/events",
+  heroCtaText: "Explore olympiads",
+  heroCtaLink: "/olympiads",
   mission:
     "To promote quality mathematics education through professional development, research, olympiads, and collaboration among educators in Limpopo.",
   vision:
@@ -367,6 +369,70 @@ const demoContact: ContactInfo = {
   updatedAt: new Date(),
 };
 
+const demoFormSettings: FormSettings = {
+  id: "demo",
+  olympiadFeePerLearner: 7,
+  rateIndividualSA: 200,
+  rateInstitutionalSA: 600,
+  rateAssociateSA: 75,
+  rateIndividualAfrica: 260,
+  rateNonAfrican: 100,
+  rateLifeMembership: 4000,
+  membershipPhone: "011 484 8917",
+  membershipFax: "086 402 3591",
+  membershipEmail: "membership@amesa.org.za",
+  membershipPostalAddress: "AMESA Membership, P.O. Box 54, WITS, 2050",
+  updatedAt: new Date(),
+};
+
+const demoBankAccounts: BankAccount[] = [
+  {
+    id: "ba1",
+    bankName: "Standard Bank",
+    accountNumber: "030124190",
+    accountName: null,
+    branchCode: null,
+    accountType: null,
+    category: "OLYMPIAD",
+    description: "Main account for conferences and seminars",
+    reference: null,
+    order: 1,
+    published: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: "ba2",
+    bankName: "Standard Bank",
+    accountNumber: "030101824",
+    accountName: null,
+    branchCode: null,
+    accountType: null,
+    category: "OLYMPIAD",
+    description: null,
+    reference: null,
+    order: 2,
+    published: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: "ba3",
+    bankName: "ABSA",
+    accountNumber: "1640 146601",
+    accountName: "AMESA",
+    branchCode: "632 005",
+    accountType: "Current",
+    category: "MEMBERSHIP",
+    description: null,
+    reference: "Your Name and/or Membership Number",
+    order: 1,
+    published: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+];
+
 async function withFallback<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   try {
     if (!process.env.DATABASE_URL) return fallback;
@@ -494,6 +560,27 @@ export async function getContactInfo() {
   }, demoContact);
 }
 
+export async function getFormSettings() {
+  return withFallback(async () => {
+    const settings = await prisma.formSettings.findFirst();
+    return settings ?? demoFormSettings;
+  }, demoFormSettings);
+}
+
+export async function getBankAccounts(category?: BankAccount["category"]) {
+  return withFallback(
+    () =>
+      prisma.bankAccount.findMany({
+        where: {
+          published: true,
+          ...(category ? { category } : {}),
+        },
+        orderBy: { order: "asc" },
+      }),
+    category ? demoBankAccounts.filter((a) => a.category === category) : demoBankAccounts,
+  );
+}
+
 export async function getAdminStats() {
   return withFallback(
     async () => {
@@ -517,8 +604,12 @@ export async function getAdminStats() {
         prisma.document.count(),
         prisma.contactMessage.count({ where: { read: false } }),
         prisma.committeeMember.count(),
-        prisma.olympiadRegistration.count({ where: { status: "NEW" } }),
-        prisma.membershipInquiry.count({ where: { status: "NEW" } }),
+        prisma.olympiadRegistration.count({
+          where: { status: { in: ["NEW", "PENDING", "UNDER_REVIEW"] } },
+        }),
+        prisma.membershipInquiry.count({
+          where: { status: { in: ["NEW", "PENDING", "UNDER_REVIEW"] } },
+        }),
         prisma.newsletterSubscriber.count(),
         prisma.news.count({ where: { published: true } }),
         prisma.news.count({ where: { published: false } }),
@@ -565,12 +656,12 @@ export async function getAdminInbox(take = 5) {
           take,
         }),
         prisma.olympiadRegistration.findMany({
-          where: { status: "NEW" },
+          where: { status: { in: ["NEW", "PENDING", "UNDER_REVIEW"] } },
           orderBy: { createdAt: "desc" },
           take,
         }),
         prisma.membershipInquiry.findMany({
-          where: { status: "NEW" },
+          where: { status: { in: ["NEW", "PENDING", "UNDER_REVIEW"] } },
           orderBy: { createdAt: "desc" },
           take,
         }),
