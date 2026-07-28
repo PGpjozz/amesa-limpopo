@@ -5,6 +5,7 @@ import { siteImages } from "@/lib/images";
 export const siteKeywords = [
   "AMESA Limpopo",
   "AMESA",
+  "amesalimpopo.org.za",
   "Association for Mathematics Education of South Africa",
   "mathematics education Limpopo",
   "maths education South Africa",
@@ -90,6 +91,7 @@ export function createPageMetadata({
       languages: {
         "en-ZA": url,
         en: url,
+        "x-default": url,
       },
     },
     openGraph: {
@@ -194,9 +196,11 @@ export function websiteJsonLd() {
     "@id": `${absoluteUrl("/")}#website`,
     url: absoluteUrl("/"),
     name: siteConfig.name,
+    alternateName: siteConfig.fullName,
     description: siteConfig.description,
     publisher: { "@id": `${absoluteUrl("/")}#organization` },
     inLanguage: "en-ZA",
+    copyrightHolder: { "@id": `${absoluteUrl("/")}#organization` },
   };
 }
 

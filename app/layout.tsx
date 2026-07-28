@@ -57,6 +57,7 @@ export const metadata: Metadata = {
     languages: {
       "en-ZA": siteUrl,
       en: siteUrl,
+      "x-default": siteUrl,
     },
   },
   openGraph: {

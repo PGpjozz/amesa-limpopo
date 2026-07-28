@@ -62,7 +62,7 @@ Default seed credentials (change immediately):
 
 1. Push the repo and import into Vercel.
 2. Add environment variables from `.env.example`.
-3. Set `NEXT_PUBLIC_SITE_URL` to your live URL (example: `https://amesa-limpopo.vercel.app`).
+3. Set `NEXT_PUBLIC_SITE_URL` and `AUTH_URL` to `https://www.amesalimpopo.org.za`.
 4. Set the build command to `prisma generate && next build` (or rely on `postinstall`).
 5. Run `prisma db push` against your production database and `npm run db:seed`.
 
@@ -70,7 +70,7 @@ Default seed credentials (change immediately):
 
 The site is set up for Google indexing with:
 
-- Per-page metadata, canonical URLs, Open Graph, and Twitter cards
+- Per-page metadata, canonical URLs (www), Open Graph, and Twitter cards
 - `/sitemap.xml` and `/robots.txt`
 - JSON-LD for organization, website, breadcrumbs, FAQs, news, and events
 - Dynamic Open Graph image at `/opengraph-image`
@@ -78,11 +78,12 @@ The site is set up for Google indexing with:
 ### Make it findable on Google
 
 1. On Vercel, set:
-   - `NEXT_PUBLIC_SITE_URL=https://amesa-limpopo.vercel.app` (or your custom domain)
+   - `NEXT_PUBLIC_SITE_URL=https://www.amesalimpopo.org.za`
+   - `AUTH_URL=https://www.amesalimpopo.org.za`
    - `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=` your Search Console HTML tag token
 2. Open [Google Search Console](https://search.google.com/search-console)
-3. Add the property for your live URL and verify ownership
-4. Submit sitemap: `https://YOUR-DOMAIN/sitemap.xml`
+3. Add the **Domain** property `amesalimpopo.org.za` (covers apex + www) or the URL-prefix `https://www.amesalimpopo.org.za`
+4. Submit sitemap: `https://www.amesalimpopo.org.za/sitemap.xml`
 5. Use **URL Inspection → Request indexing** for the homepage
 
 Google can take days to weeks to show results. Keep publishing news/events so the sitemap stays fresh.
