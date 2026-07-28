@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "amesa-limpopo.vercel.app" }],
+      "destination": "https://www.amesalimpopo.org.za/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "amesalimpopo.org.za" }],
+      "destination": "https://www.amesalimpopo.org.za/:path*",
+      "permanent": true
+    }
+  ]
+}

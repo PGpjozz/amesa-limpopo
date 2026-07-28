@@ -4,9 +4,14 @@ import { getAllEvents, getAllNews } from "@/lib/data";
 
 export const revalidate = 3600;
 
+function safeDate(value?: Date | null) {
+  if (!value) return new Date();
+  const time = value.getTime();
+  return Number.isNaN(time) ? new Date() : value;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url.replace(/\/$/, "");
-  const [news, events] = await Promise.all([getAllNews(), getAllEvents()]);
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -24,19 +29,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const newsRoutes: MetadataRoute.Sitemap = news.map((item) => ({
-    url: `${base}/news/${item.slug}`,
-    lastModified: item.updatedAt ?? item.publishedAt ?? now,
-    changeFrequency: "monthly",
-    priority: 0.65,
-  }));
+  try {
+    const [news, events] = await Promise.all([getAllNews(), getAllEvents()]);
 
-  const eventRoutes: MetadataRoute.Sitemap = events.map((item) => ({
-    url: `${base}/events/${item.slug}`,
-    lastModified: item.updatedAt ?? item.date ?? now,
-    changeFrequency: "weekly",
-    priority: 0.75,
-  }));
+    const newsRoutes: MetadataRoute.Sitemap = news.map((item) => ({
+      url: `${base}/news/${item.slug}`,
+      lastModified: safeDate(item.updatedAt ?? item.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+    }));
 
-  return [...staticRoutes, ...newsRoutes, ...eventRoutes];
+    const eventRoutes: MetadataRoute.Sitemap = events.map((item) => ({
+      url: `${base}/events/${item.slug}`,
+      lastModified: safeDate(item.updatedAt ?? item.date),
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    }));
+
+    return [...staticRoutes, ...newsRoutes, ...eventRoutes];
+  } catch (error) {
+    console.error("[sitemap] dynamic entries failed, serving static routes only:", error);
+    return staticRoutes;
+  }
 }
