@@ -20,14 +20,30 @@ function parseImageUploadPublicId(url: string) {
   return decodeURIComponent(match[1]).replace(/\.[a-z0-9]+$/i, "");
 }
 
+async function cloudinaryUnixTimestamp() {
+  try {
+    const res = await fetch("https://api.cloudinary.com/", { method: "HEAD" });
+    const date = res.headers.get("date");
+    if (date) {
+      const ms = Date.parse(date);
+      if (!Number.isNaN(ms)) return Math.floor(ms / 1000);
+    }
+  } catch {
+    // fall through
+  }
+  return Math.floor(Date.now() / 1000);
+}
+
 async function downloadPdfBytes(publicId: string) {
+  const timestamp = await cloudinaryUnixTimestamp();
   const zipUrl = cloudinary.utils.download_zip_url({
     public_ids: [publicId],
     resource_type: "image",
     flatten_folders: true,
+    timestamp,
   });
   const res = await fetch(zipUrl);
-  if (!res.ok) throw new Error(`zip download ${res.status}`);
+  if (!res.ok) throw new Error(`zip download ${res.status}: ${(await res.text()).slice(0, 180)}`);
   const zip = await JSZip.loadAsync(await res.arrayBuffer());
   const pdfEntry = Object.values(zip.files).find(
     (f) => !f.dir && /\.pdf$/i.test(f.name),

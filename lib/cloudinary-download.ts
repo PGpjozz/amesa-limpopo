@@ -29,19 +29,42 @@ export function parseCloudinaryUrl(url: string): CloudinaryRef | null {
 }
 
 /**
+ * Prefer Cloudinary's HTTP Date so signed archive URLs stay valid when the
+ * local machine clock is skewed (Cloudinary rejects timestamps >1h off).
+ */
+async function cloudinaryUnixTimestamp(): Promise<number> {
+  try {
+    const res = await fetch("https://api.cloudinary.com/", { method: "HEAD" });
+    const date = res.headers.get("date");
+    if (date) {
+      const ms = Date.parse(date);
+      if (!Number.isNaN(ms)) return Math.floor(ms / 1000);
+    }
+  } catch {
+    // fall through to local clock
+  }
+  return Math.floor(Date.now() / 1000);
+}
+
+/**
  * Fetch file bytes via Cloudinary's authenticated archive API.
  * Needed when account Security settings block public PDF/ZIP delivery (401 ACL).
  */
 export async function fetchCloudinaryBytes(ref: CloudinaryRef): Promise<Buffer> {
+  const timestamp = await cloudinaryUnixTimestamp();
   const zipUrl = cloudinary.utils.download_zip_url({
     public_ids: [ref.publicId],
     resource_type: ref.resourceType,
     flatten_folders: true,
+    timestamp,
   });
 
   const res = await fetch(zipUrl);
   if (!res.ok) {
-    throw new Error(`Cloudinary archive download failed (${res.status})`);
+    const detail = await res.text().catch(() => "");
+    throw new Error(
+      `Cloudinary archive download failed (${res.status})${detail ? `: ${detail.slice(0, 180)}` : ""}`,
+    );
   }
 
   const zip = await JSZip.loadAsync(await res.arrayBuffer());
