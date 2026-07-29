@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Card } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { FileUploadField } from "@/components/admin/file-upload-field";
 import {
   createOlympiadDistrictCoordinator,
   updateOlympiadDistrictCoordinator,
@@ -49,6 +50,12 @@ export default async function AdminOlympiadCoordinatorsPage() {
             <Label htmlFor="email">Email</Label>
             <Input id="email" name="email" type="email" placeholder="name@edu.limpopo.gov.za" />
           </div>
+          <FileUploadField
+            name="photoUrl"
+            label="Photo"
+            accept="image/*"
+            folder="olympiad-coordinators"
+          />
           <div>
             <Label htmlFor="order">Display order</Label>
             <Input id="order" name="order" type="number" defaultValue={0} />
@@ -110,6 +117,13 @@ export default async function AdminOlympiadCoordinatorsPage() {
                     defaultValue={coordinator.email ?? ""}
                   />
                 </div>
+                <FileUploadField
+                  name="photoUrl"
+                  label="Photo"
+                  accept="image/*"
+                  folder="olympiad-coordinators"
+                  defaultValue={coordinator.photoUrl ?? ""}
+                />
                 <div>
                   <Label htmlFor={`order-${coordinator.id}`}>Display order</Label>
                   <Input
