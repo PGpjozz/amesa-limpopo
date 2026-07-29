@@ -195,6 +195,29 @@ async function main() {
     });
   }
 
+  if ((await prisma.olympiadDistrictCoordinator.count()) === 0) {
+    await prisma.olympiadDistrictCoordinator.createMany({
+      data: [
+        {
+          name: "Makofane TE",
+          district: "Sekhukhune East District",
+          phone: "+27 76 815 3608",
+          email: "MakofaneTE@edu.limpopo.gov.za",
+          order: 1,
+          published: true,
+        },
+        {
+          name: "Mpyapedi MK",
+          district: "Mogalakwena District",
+          phone: "+27 72 147 8535",
+          email: "MpyapediMK@edu.limpopo.gov.za",
+          order: 2,
+          published: true,
+        },
+      ],
+    });
+  }
+
   if ((await prisma.document.count()) === 0) {
     await prisma.document.createMany({
       data: [

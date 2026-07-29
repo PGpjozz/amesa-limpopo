@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  MapPin,
   Menu,
   Newspaper,
   Send,
@@ -37,6 +38,7 @@ const icons = {
   Landmark,
   FileText,
   Mail,
+  MapPin,
   Send,
   Settings,
 } as const;

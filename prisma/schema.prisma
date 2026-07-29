@@ -101,6 +101,18 @@ model CommitteeMember {
   updatedAt DateTime @updatedAt
 }
 
+model OlympiadDistrictCoordinator {
+  id        String   @id @default(cuid())
+  name      String
+  district  String
+  phone     String?
+  email     String?
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model News {
   id          String   @id @default(cuid())
   title       String

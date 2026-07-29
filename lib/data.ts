@@ -8,6 +8,7 @@ import type {
   HomepageContent,
   News,
   ContactInfo,
+  OlympiadDistrictCoordinator,
 } from "@prisma/client";
 import { unstable_noStore as noStore } from "next/cache";
 import { connection } from "next/server";
@@ -178,6 +179,32 @@ const demoCommittee: CommitteeMember[] = [
     updatedAt: new Date(),
   },
 ];
+
+const demoOlympiadCoordinators: OlympiadDistrictCoordinator[] = [
+  {
+    id: "oc1",
+    name: "Makofane TE",
+    district: "Sekhukhune East District",
+    phone: "+27 76 815 3608",
+    email: "MakofaneTE@edu.limpopo.gov.za",
+    order: 1,
+    published: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: "oc2",
+    name: "Mpyapedi MK",
+    district: "Mogalakwena District",
+    phone: "+27 72 147 8535",
+    email: "MpyapediMK@edu.limpopo.gov.za",
+    order: 2,
+    published: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+];
+
 const demoDocuments: Document[] = [
   {
     id: "d1",
@@ -522,6 +549,17 @@ export async function getCommitteeMembers() {
         orderBy: { order: "asc" },
       }),
     demoCommittee,
+  );
+}
+
+export async function getOlympiadDistrictCoordinators() {
+  return withFallback(
+    () =>
+      prisma.olympiadDistrictCoordinator.findMany({
+        where: { published: true },
+        orderBy: { order: "asc" },
+      }),
+    demoOlympiadCoordinators,
   );
 }
 

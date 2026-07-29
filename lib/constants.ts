@@ -69,6 +69,7 @@ export const adminNavLinks = [
   { href: "/admin/downloads", label: "Downloads", icon: "FileDown" },
   { href: "/admin/committee", label: "Committee", icon: "Users" },
   { href: "/admin/registrations", label: "Registrations", icon: "ClipboardList" },
+  { href: "/admin/olympiad-coordinators", label: "District coordinators", icon: "MapPin" },
   { href: "/admin/banking", label: "Banking", icon: "Landmark" },
   { href: "/admin/forms", label: "Forms & Rates", icon: "FileText" },
   { href: "/admin/messages", label: "Messages", icon: "Mail" },

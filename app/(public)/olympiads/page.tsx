@@ -11,7 +11,8 @@ import { OlympiadRegistrationForm } from "@/components/forms/olympiad-registrati
 import { BankingDetailsList } from "@/components/banking/banking-details";
 import { FaqJsonLd } from "@/components/seo/faq-json-ld";
 import { DocumentDownloadList } from "@/components/downloads/document-download-list";
-import { getDocuments, getBankAccounts, getFormSettings } from "@/lib/data";
+import { OlympiadCoordinatorsList } from "@/components/olympiads/olympiad-coordinators-list";
+import { getDocuments, getBankAccounts, getFormSettings, getOlympiadDistrictCoordinators } from "@/lib/data";
 import { documentDownloadHref } from "@/lib/document-download";
 import { siteImages } from "@/lib/images";
 import { cn } from "@/lib/utils";
@@ -65,11 +66,13 @@ const rounds = [
 ];
 
 export default async function OlympiadsPage() {
-  const [questionPapers, circulars, olympiadBanks, formSettings] = await Promise.all([
+  const [questionPapers, circulars, olympiadBanks, formSettings, districtCoordinators] =
+    await Promise.all([
     getDocuments("QUESTION_PAPER"),
     getDocuments("CIRCULAR"),
     getBankAccounts("OLYMPIAD"),
     getFormSettings(),
+    getOlympiadDistrictCoordinators(),
   ]);
   const olympiadCircular =
     circulars.find((doc) => /olympiad/i.test(doc.title) || /olympiad/i.test(doc.fileName)) ??
@@ -145,6 +148,17 @@ export default async function OlympiadsPage() {
               </Card>
             ))}
           </div>
+        </Container>
+      </Section>
+
+      <Section id="district-coordinators">
+        <Container>
+          <SectionHeading
+            eyebrow="Contact"
+            title="Limpopo AMESA Maths Olympiad District Coordinators"
+            description="Reach your district coordinator for olympiad enquiries, registration support, and local competition details."
+          />
+          <OlympiadCoordinatorsList coordinators={districtCoordinators} />
         </Container>
       </Section>
 

@@ -206,6 +206,55 @@ export async function deleteCommitteeMember(id: string) {
   revalidatePath("/admin/committee", "page");
 }
 
+export async function createOlympiadDistrictCoordinator(formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.olympiadDistrictCoordinator.create({
+    data: {
+      name: String(formData.get("name") || ""),
+      district: String(formData.get("district") || ""),
+      phone: String(formData.get("phone") || "") || null,
+      email: String(formData.get("email") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/olympiads", "page");
+  revalidatePath("/admin/olympiad-coordinators", "page");
+  redirect("/admin/olympiad-coordinators?flash=saved");
+}
+
+export async function updateOlympiadDistrictCoordinator(id: string, formData: FormData) {
+  await requireAdmin();
+  dbReady();
+
+  await prisma.olympiadDistrictCoordinator.update({
+    where: { id },
+    data: {
+      name: String(formData.get("name") || ""),
+      district: String(formData.get("district") || ""),
+      phone: String(formData.get("phone") || "") || null,
+      email: String(formData.get("email") || "") || null,
+      order: Number(formData.get("order") || 0),
+      published: formData.get("published") === "on",
+    },
+  });
+
+  revalidatePath("/olympiads", "page");
+  revalidatePath("/admin/olympiad-coordinators", "page");
+  redirect("/admin/olympiad-coordinators?flash=saved");
+}
+
+export async function deleteOlympiadDistrictCoordinator(id: string) {
+  await requireAdmin();
+  dbReady();
+  await prisma.olympiadDistrictCoordinator.delete({ where: { id } });
+  revalidatePath("/olympiads", "page");
+  revalidatePath("/admin/olympiad-coordinators", "page");
+}
+
 export async function markMessageRead(id: string) {
   await requireAdmin();
   dbReady();
